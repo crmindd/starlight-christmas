@@ -468,6 +468,491 @@ body {
   transform: translateY(-50%);
 }
 
+
+/* ------------------------------------------------------------
+   Runtime log — translucent bottom-layer playthrough record
+   with a scrollable annotated source stream
+   (sits beside the main scene, below fx/scrim/stage in z-order)
+   ------------------------------------------------------------ */
+
+.runlog {
+  position: absolute;
+  z-index: 1;
+  left: clamp(12px, 1.2vw, 56px);
+  top: clamp(84px, calc(50vh - 210px), 350px);
+  width: clamp(196px, 18vw, 300px);
+  max-height: clamp(360px, 64vh, 600px);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 11px 10px;
+  border: 1px solid rgba(247, 227, 193, 0.14);
+  border-radius: 14px;
+  background:
+    linear-gradient(165deg, rgba(7, 11, 26, 0.60) 0%, rgba(7, 11, 26, 0.42) 58%, rgba(7, 11, 26, 0.32) 100%);
+  -webkit-backdrop-filter: blur(8px) saturate(1.08);
+  backdrop-filter: blur(8px) saturate(1.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  color: rgba(247, 238, 224, 0.82);
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 1.4s var(--ease-out) 0.35s, transform 1.4s var(--ease-out) 0.35s;
+  overflow: hidden;
+}
+
+@media (min-width: 1281px) {
+  .runlog {
+    left: clamp(56px, 4.2vw, 80px);
+  }
+}
+
+.app.is-awake .runlog {
+  opacity: 1;
+  transform: none;
+}
+
+.app.is-message .runlog {
+  opacity: 0.94;
+  transition: opacity 1.2s var(--ease-out);
+}
+
+.runlog-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.runlog-kicker {
+  font-family: var(--font-serif);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.30em;
+  text-transform: uppercase;
+  color: rgba(255, 228, 188, 0.66);
+  white-space: nowrap;
+}
+
+.runlog-run {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 230, 194, 0.54);
+  white-space: nowrap;
+}
+
+.runlog-meta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.runlog-title {
+  font-family: var(--font-serif-cn);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: rgba(251, 241, 226, 0.9);
+  white-space: nowrap;
+}
+
+.runlog-state {
+  --state-color: rgba(255, 224, 176, 0.78);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 7.5px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--state-color);
+  white-space: nowrap;
+  transition: color 0.5s ease;
+}
+
+.runlog-state b {
+  font-weight: 400;
+}
+
+.runlog-state i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+  animation: runlogPulse 2.4s ease-in-out infinite;
+}
+
+.runlog-state[data-phase="gathering"] { --state-color: rgba(252, 217, 164, 0.82); }
+.runlog-state[data-phase="ready"] { --state-color: rgba(190, 232, 222, 0.84); }
+.runlog-state[data-phase="writing"] { --state-color: rgba(255, 197, 177, 0.88); }
+.runlog-state[data-phase="message"] { --state-color: rgba(255, 225, 172, 0.95); }
+.runlog-state[data-phase="returning"] { --state-color: rgba(183, 219, 243, 0.86); }
+
+@keyframes runlogPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.runlog-rule {
+  flex: none;
+  height: 1px;
+  margin: 9px 0 7px;
+  background: linear-gradient(90deg, rgba(248, 225, 190, 0.22), rgba(248, 225, 190, 0.035));
+}
+
+.runlog-note {
+  flex: none;
+  margin: 0 0 7px;
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: rgba(245, 231, 211, 0.46);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.runlog-flow {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1px 4px 2px 0;
+  margin-right: -3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(246, 219, 175, 0.36) transparent;
+  outline: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6px, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 6px, #000 100%);
+}
+
+.runlog-flow::-webkit-scrollbar {
+  width: 5px;
+}
+
+.runlog-flow::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.runlog-flow::-webkit-scrollbar-thumb {
+  background: rgba(246, 219, 175, 0.34);
+  border-radius: 999px;
+}
+
+.runlog-flow:focus-visible {
+  outline: 2px solid rgba(255, 229, 184, 0.72);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.runlog-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.runlog-more {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: rgba(245, 231, 211, 0.42);
+  padding: 0 2px 1px;
+}
+
+.runlog-row {
+  --row-accent: rgba(255, 222, 176, 0.5);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 7px 8px 8px;
+  border: 1px solid rgba(247, 227, 193, 0.085);
+  border-radius: 10px;
+  background: rgba(3, 6, 16, 0.30);
+  transition: border-color 0.5s ease, background 0.5s ease;
+}
+
+.runlog-row.is-new {
+  border-color: rgba(255, 226, 183, 0.18);
+  background: rgba(4, 8, 20, 0.42);
+  animation: runlogIn 0.6s var(--ease-out) both;
+}
+
+.runlog-row[data-tone="base"] { --row-accent: rgba(185, 220, 243, 0.55); }
+.runlog-row[data-tone="warm"] { --row-accent: rgba(255, 215, 152, 0.72); }
+.runlog-row[data-tone="rose"] { --row-accent: rgba(255, 190, 174, 0.74); }
+.runlog-row[data-tone="done"] { --row-accent: rgba(255, 232, 187, 0.92); }
+.runlog-row[data-tone="cool"] { --row-accent: rgba(202, 236, 230, 0.68); }
+
+.runlog-rowhead {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.runlog-time {
+  flex: none;
+  min-width: 26px;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  color: rgba(247, 228, 196, 0.58);
+}
+
+.runlog-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-serif-cn);
+  font-size: clamp(10.5px, 0.84vw, 12px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(250, 241, 227, 0.88);
+}
+
+.runlog-code {
+  flex: none;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: rgba(245, 226, 196, 0.48);
+  text-transform: uppercase;
+}
+
+.runlog-row[data-tone="warm"] .runlog-label { color: rgba(255, 235, 206, 0.9); }
+.runlog-row[data-tone="rose"] .runlog-label { color: rgba(255, 219, 203, 0.92); }
+.runlog-row[data-tone="done"] .runlog-label { color: rgba(255, 235, 202, 0.96); }
+.runlog-row[data-tone="cool"] .runlog-label { color: rgba(211, 239, 233, 0.88); }
+.runlog-row[data-tone="warm"] .runlog-time { color: rgba(255, 225, 178, 0.64); }
+.runlog-row[data-tone="rose"] .runlog-time { color: rgba(255, 203, 183, 0.68); }
+.runlog-row[data-tone="done"] .runlog-time { color: rgba(255, 226, 178, 0.78); }
+.runlog-row[data-tone="cool"] .runlog-time { color: rgba(190, 229, 223, 0.68); }
+
+.runlog-row.is-new .runlog-label {
+  color: #fff2dc;
+  text-shadow: 0 0 18px rgba(255, 205, 145, 0.35);
+}
+
+.runlog-row.is-new[data-tone="rose"] .runlog-label { color: #ffe8dc; }
+.runlog-row.is-new[data-tone="cool"] .runlog-label { color: #e5fbf6; }
+
+@keyframes runlogIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.runlog-src {
+  min-width: 0;
+  padding: 6px 8px 7px;
+  border-left: 2px solid var(--row-accent);
+  border-radius: 0 7px 7px 0;
+  background: rgba(2, 5, 14, 0.58);
+}
+
+.runlog-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  color: rgba(245, 226, 196, 0.46);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.runlog-file b {
+  flex: none;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: rgba(255, 224, 178, 0.66);
+}
+
+.runlog-file code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: inherit;
+  color: rgba(245, 226, 196, 0.44);
+  text-align: right;
+}
+
+.runlog-pre {
+  margin: 0;
+  padding: 0;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: clamp(8px, 0.62vw, 9.5px);
+  line-height: 1.66;
+  color: rgba(255, 243, 226, 0.9);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  tab-size: 2;
+  text-align: left;
+}
+
+.runlog-pre code {
+  font: inherit;
+  color: inherit;
+  white-space: inherit;
+}
+
+.runlog-comment {
+  color: rgba(176, 213, 196, 0.62);
+  font-style: italic;
+}
+
+.runlog-explain {
+  margin: 6px 0 0;
+  font-family: var(--font-serif-cn);
+  font-size: clamp(9.5px, 0.74vw, 11px);
+  line-height: 1.72;
+  letter-spacing: 0.02em;
+  color: rgba(247, 237, 221, 0.86);
+  text-align: left;
+}
+
+.runlog-explain-tag {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 1px 4px;
+  border: 1px solid rgba(255, 224, 176, 0.24);
+  border-radius: 3px;
+  font-family: var(--font-ui);
+  font-size: 7px;
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+  color: rgba(255, 228, 184, 0.78);
+  vertical-align: 1px;
+}
+
+.runlog-foot {
+  flex: none;
+  min-height: 0;
+}
+
+.runlog-output {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(248, 225, 190, 0.16);
+}
+
+.runlog-output-label {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 7px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(255, 222, 176, 0.48);
+}
+
+.runlog-output-text {
+  font-family: var(--font-serif-cn);
+  font-size: clamp(11px, 0.92vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #ffe7bf;
+  text-shadow: 0 0 18px rgba(255, 196, 124, 0.42);
+  white-space: nowrap;
+  animation: runlogIn 0.8s var(--ease-out) both;
+}
+
+.runlog-past {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(248, 225, 190, 0.08);
+}
+
+.runlog-past-label {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 7px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(245, 225, 195, 0.34);
+}
+
+.runlog-past-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.runlog-past-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 8px;
+  line-height: 1.45;
+  color: rgba(244, 234, 218, 0.52);
+}
+
+.runlog-past-run {
+  flex: none;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  color: rgba(250, 230, 200, 0.36);
+  padding-top: 1px;
+}
+
+.runlog-past-sum {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  letter-spacing: 0.025em;
+}
+
+@media (max-width: 1000px), (max-height: 520px) {
+  .runlog {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) and (max-height: 640px) {
+  .runlog {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runlog,
+  .runlog-state i,
+  .runlog-row.is-new,
+  .runlog-output-text {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* ------------------------------------------------------------
    Footer hint & corner captions
    ------------------------------------------------------------ */
@@ -741,7 +1226,7 @@ html.capture-mode .loader {
    Responsive: tablet / mobile
    ------------------------------------------------------------ */
 
-@media (max-width: 1100px) {
+@media (max-width: 1280px) {
   .edge-caption {
     display: none;
   }
@@ -1062,6 +1547,34 @@ html.capture-mode .loader {
     <canvas id="fx" class="layer layer-fx" aria-hidden="true"></canvas>
     <div class="morph-scrim" aria-hidden="true"></div>
 
+    <!-- Runtime log: a translucent bottom-layer record of this playthrough, set beside the main scene.
+         Every event carries a real source excerpt and a Chinese explanation. -->
+    <aside class="runlog" id="runlog" aria-label="运行记录与源代码">
+      <div class="runlog-head">
+        <span class="runlog-kicker">Runtime Log</span>
+        <span class="runlog-run" id="runlog-run">RUN 01</span>
+      </div>
+      <div class="runlog-meta">
+        <span class="runlog-title">运行记录</span>
+        <span class="runlog-state" id="runlog-state" data-phase="gathering"><i></i><b id="runlog-state-text">GATHERING</b></span>
+      </div>
+      <div class="runlog-rule" aria-hidden="true"></div>
+      <div class="runlog-note" aria-hidden="true">每条记录附源码节选与中文解释 · 可滚动</div>
+      <div class="runlog-flow" id="runlog-flow" tabindex="0" role="region" aria-label="运行记录与源代码，可滚动">
+        <ol class="runlog-list" id="runlog-list"></ol>
+      </div>
+      <div class="runlog-foot">
+        <div class="runlog-output" id="runlog-output" hidden>
+          <span class="runlog-output-label">Output · 本次成句</span>
+          <span class="runlog-output-text" id="runlog-output-text">昌雅雯，在一起好不</span>
+        </div>
+        <div class="runlog-past" id="runlog-past" hidden>
+          <span class="runlog-past-label">Past Runs</span>
+          <ol class="runlog-past-list" id="runlog-past-list"></ol>
+        </div>
+      </div>
+    </aside>
+
     <header class="topbar">
       <div class="brand" aria-label="Noël · A Tree of Starlight">
         <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.62 5.7 4.68 9.78 10.4 10.4-5.72.62-9.78 4.7-10.4 10.4C11.38 16.7 7.3 12.62 1.6 12 7.3 11.38 11.38 7.3 12 1.6Z" fill="currentColor"/></svg>
@@ -1111,8 +1624,8 @@ html.capture-mode .loader {
         <span class="hint-sep hint-mouse" aria-hidden="true"></span>
         <span class="hint-piece">
           <svg class="hint-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c.5 4.8 3.9 8.2 8.8 8.8-4.9.6-8.3 4-8.8 8.8-.5-4.8-3.9-8.2-8.8-8.8 4.9-.6 8.3-4 8.8-8.8Z" fill="currentColor"/></svg>
-          <span class="hint-before">轻点画面，点开星光里的一句话</span>
-          <span class="hint-after">轻点画面，让星光回到树上</span>
+          <span class="hint-before">轻点画面空白处，点开星光里的一句话</span>
+          <span class="hint-after">轻点画面空白处，让星光回到树上</span>
         </span>
         <span class="hint-sep hint-key-only" aria-hidden="true"></span>
         <span class="hint-piece hint-key-only"><kbd>R</kbd> 重聚星光</span>
@@ -4453,6 +4966,63 @@ void main() {
   window.StarOverlay = { create };
 })();
 </script>
+  <script>/* 运行记录里展示的源码节选与中文解释。
+   事件代码（INIT / GATHER / …）→ 源码摘录 + 中文解释；
+   节选真实源码，为排版可读性略作换行或省略；完整实现见 src/ 对应文件。
+   修改后运行 node build.mjs，会内联进 index.html。 */
+window.StarRunlogSources = {
+  "INIT": {
+    "file": "src/tree-layout.js",
+    "code": "var st = intro.start;\nD.tx.push(x); D.ty.push(y); D.tz.push(z);\nD.delay.push(Math.max(0, intro.delay));\nD.dur.push(Math.max(0.05, intro.dur));\nD.swirl.push(clamp(intro.swirl, -1, 1));\nD.sx.push(clamp(st[0], -1.15, 1.15));\nD.sy.push(clamp(st[1], -1.15, 1.15));",
+    "explain": "先为每颗粒子记下树上的目标位置、屏幕上的起点，以及各自的出发延迟、飞行时长与漩涡强度；所有随机数都来自同一个固定种子。布局生成 16,180 颗（含树晕），引擎再追加 528 颗地面星屑、漂浮尘埃与星心柔光，共 16,708 颗。"
+  },
+  "GATHER": {
+    "file": "src/renderer.js",
+    "code": "float rawT = (tNow - aDelay) / max(aDur, 0.001);\nfloat e = easeSmooth(rawT);\nvec2 ctrl = mix(sA, tA, 0.5)\n          + perp * aSwirl * (0.18 + 0.55 * dist);\nfloat om = 1.0 - e;\nvec2 pA = om * om * sA + 2.0 * om * e * ctrl\n        + e * e * tA;",
+    "explain": "顶点着色器把每颗粒子的屏幕起点 sA 与树上目标点 tA 用二次贝塞尔曲线连起来；控制点 ctrl 由 aSwirl 往侧面推开，所以星屑是盘旋着聚拢，而不是走直线。"
+  },
+  "STAR": {
+    "file": "src/app.js + src/overlay.js",
+    "code": "S.starFlash = Math.exp(\n  -Math.pow((t - (S.starFormAt + 0.10)) / 0.40, 2));\n\nconst rad = 24 + (230 + 100 * k)\n  * (1 - Math.pow(1 - rp, 2.4));\nctx.arc(sx, sy, rad, 0, TAU);",
+    "explain": "树顶星就位时，renderFrame 算出一个高斯闪辉包络；叠加层同时画出扩散的冲击环、46 颗放射星屑与核心泛光，让整棵树在约 6.1 秒被点亮。"
+  },
+  "TREE": {
+    "file": "src/app.js",
+    "code": "const layout = window.StarTreeLayout.build({\n  density, seed\n});\nconst meta = layout.meta || {};\nS.formedAt = S.introDuration + 0.35;",
+    "explain": "布局器按密度与种子生成整棵树；星爆结束后再等 0.35 秒进入 formed 状态，副标题、提示和运行记录一起切换为成树态（READY）。"
+  },
+  "TAP": {
+    "file": "src/app.js",
+    "code": "function handlePointerDown(e) {\n  if (e.target && e.target.closest\n      && e.target.closest('button, a, [data-no-burst], .runlog')) return;\n  const c = pointerCoords(e);\n  const formed = S.time >= S.formedAt || S.skippedIntro;\n  if (formed) {\n    toggleMessage(false);\n  }\n}",
+    "explain": "全局监听 pointerdown：按钮和运行记录面板本身不参与，成树后任意点击都交给 toggleMessage——第一次把星光变成文字，第二次让星光回到树上。"
+  },
+  "WRITE": {
+    "file": "src/app.js",
+    "code": "ctx.font = '700 ' + fontSize.toFixed(2)\n  + 'px ' + MESSAGE_FONT;\nfor (let i = 0; i < MESSAGE_LINES.length; i++)\n  ctx.fillText(MESSAGE_LINES[i], W / 2, lineY[i]);\n\nconst img = ctx.getImageData(0, 0, cv.width, cv.height).data;\nif (img[row + x * 4 + 3] > 96) pts.push(px, py);",
+    "explain": "把两行告白用 Noto Serif SC 700 画到离屏 canvas，再扫描 alpha 大于 96 的亮像素作为候选点；随后每一颗粒子都会分到一个字形上的目标点——字就是由这些光点拼出来的。"
+  },
+  "WORDS": {
+    "file": "src/renderer.js",
+    "code": "float mp = morphAt(tNow);\nfloat mDelay = 0.14 * textX01 + 0.10 * aSeed;\nfloat mRaw = clamp((mp - mDelay) / 0.76, 0.0, 1.0);\nfloat me = easeSmooth(mRaw);\n\nvec2 mPos = mix(fromA, toA, me)\n  + perpM * (0.07 + 0.24 * aSeed)\n  * ((aSeed - 0.5) * 2.0) * bow;\nndc = vec2(mPos.x / uAspect, mPos.y);\n\npx = mix(px, textPx, sizeMix);\nvColor = mix(treeCol, textCol, me);",
+    "explain": "morphAt(tNow) 给出整体进度；粒子按横向位置与随机种子错开 0–0.24，沿带弓形偏移的路径飞向字形点，同时把大小和颜色混合成星屑字参数。"
+  },
+  "BACK": {
+    "file": "src/app.js",
+    "code": "const pNow = morphProgressAt(S.time);\nS.morph = (immediate || S.reduced)\n  ? { from: -100, dur: 1, base: 0, dir: 0 }\n  : { from: S.time,\n      dur: MORPH_OUT * Math.max(0.35, pNow),\n      base: pNow, dir: -1 };",
+    "explain": "再次点击时，先读取当前进度 pNow 当作反向动画的起点，时长按当前进度缩放（越接近树就越短）；所以即使文字刚写了一半，也能从当前位置平滑飞回，不会瞬间跳回树。"
+  },
+  "HOME": {
+    "file": "src/app.js",
+    "code": "} else if (RL.phase === 'returning'\n    && !RL.returnDone && p <= 0.001) {\n  RL.returnDone = true;\n  runLogSetPhase('ready');\n  runLogAdd('HOME', '圣诞树归来', t, 'cool');\n}",
+    "explain": "反向进度 p 回到 0，就是星光完全落回树上的时刻；这时写入 HOME、状态切回 READY，本轮运行结束。"
+  },
+  "SKIP": {
+    "file": "src/app.js",
+    "code": "} else if (S.reduced) {\n  S.skippedIntro = true;\n  S.time = S.formedAt + 0.9;\n  S.paused = false;\n  S.playing = true;\n}",
+    "explain": "检测到 prefers-reduced-motion 时，不播放 6.2 秒的汇聚与变形，直接把时间跳到成树之后；点击仍可成句/归树，但只做即时切换，日志用 SKIP 标明。"
+  }
+};
+</script>
   <script>/* ============================================================
    A Tree of Starlight — experience orchestration
    Timeline, layout integration, pointer interactions, UI, debug API.
@@ -4519,7 +5089,17 @@ void main() {
     btnFullscreen: document.getElementById('btn-fullscreen'),
     hero: document.querySelector('.hero'),
     hint: document.getElementById('hint'),
-    message: document.getElementById('star-message')
+    message: document.getElementById('star-message'),
+    runlog: document.getElementById('runlog'),
+    runlogRun: document.getElementById('runlog-run'),
+    runlogState: document.getElementById('runlog-state'),
+    runlogStateText: document.getElementById('runlog-state-text'),
+    runlogFlow: document.getElementById('runlog-flow'),
+    runlogList: document.getElementById('runlog-list'),
+    runlogOutput: document.getElementById('runlog-output'),
+    runlogOutputText: document.getElementById('runlog-output-text'),
+    runlogPast: document.getElementById('runlog-past'),
+    runlogPastList: document.getElementById('runlog-past-list')
   };
 
   const S = {
@@ -4832,6 +5412,7 @@ void main() {
         : { from: S.time, dur: MORPH_OUT * Math.max(0.35, pNow), base: pNow, dir: -1 };
       if (el.message) el.message.textContent = '';
     }
+    runLogOnClick(on);
     updateStageClasses(true);
     if (S.paused || S.capture || immediate || S.reduced) {
       updateSway(0);
@@ -4845,6 +5426,286 @@ void main() {
     if (!formed) return false;
     if (S.reduced || immediate) return setMessage(!S.messageOn, true);
     return setMessage(!S.messageOn, false);
+  }
+
+  /* ---------------------------- runtime log (translucent side record) ---------------------------- */
+
+  const RUNLOG_MAX_ROWS = 24;
+  const RUNLOG_PHASE_LABEL = { gathering: 'GATHERING', ready: 'READY', writing: 'WRITING', message: 'MESSAGE', returning: 'RETURNING' };
+  const RUNLOG_SOURCE = (typeof window !== 'undefined' && window.StarRunlogSources) || {};
+  const RL = {
+    run: 1,
+    phase: 'gathering',
+    entries: [],
+    history: [],
+    output: false,
+    autoScroll: true,
+    initDone: false,
+    gatherDone: false,
+    starDone: false,
+    treeDone: false,
+    skipDone: false,
+    click: false,
+    wordsDone: false,
+    returnDone: false
+  };
+
+  function runLogFormatRun(n) {
+    return 'RUN ' + String(n).padStart(2, '0');
+  }
+
+  function runLogTime(t) {
+    return (Math.round(Math.max(0, t) * 10) / 10).toFixed(1).padStart(4, '0');
+  }
+
+  function appendRunlogCode(codeEl, text) {
+    const lines = String(text || '').split('\n');
+    lines.forEach((line, idx) => {
+      const cut = line.indexOf('//');
+      if (cut >= 0) {
+        codeEl.appendChild(document.createTextNode(line.slice(0, cut)));
+        const comment = document.createElement('span');
+        comment.className = 'runlog-comment';
+        comment.textContent = line.slice(cut);
+        codeEl.appendChild(comment);
+      } else {
+        codeEl.appendChild(document.createTextNode(line));
+      }
+      if (idx < lines.length - 1) codeEl.appendChild(document.createTextNode('\n'));
+    });
+  }
+
+  // Each event can carry a real source excerpt + a Chinese explanation (see src/runlog-sources.js).
+  function appendRunlogSource(row, src) {
+    if (!src || !src.code) return;
+    const block = document.createElement('div');
+    block.className = 'runlog-src';
+
+    const fileRow = document.createElement('div');
+    fileRow.className = 'runlog-file';
+    const fileTag = document.createElement('b');
+    fileTag.textContent = '源码节选';
+    const filePath = document.createElement('code');
+    filePath.textContent = src.file || '';
+    fileRow.append(fileTag, filePath);
+
+    const pre = document.createElement('pre');
+    pre.className = 'runlog-pre';
+    const codeEl = document.createElement('code');
+    appendRunlogCode(codeEl, src.code);
+    pre.appendChild(codeEl);
+
+    const explain = document.createElement('p');
+    explain.className = 'runlog-explain';
+    const explainTag = document.createElement('span');
+    explainTag.className = 'runlog-explain-tag';
+    explainTag.textContent = '中文解释';
+    explain.append(explainTag, document.createTextNode(src.explain || ''));
+
+    block.append(fileRow, pre, explain);
+    row.appendChild(block);
+  }
+
+  function runLogRender() {
+    if (!el.runlog || !el.runlogList) return;
+    const flow = el.runlogFlow;
+    const prevScroll = flow ? flow.scrollTop : 0;
+    const follow = RL.autoScroll;
+    if (el.runlogRun) el.runlogRun.textContent = runLogFormatRun(RL.run);
+    if (el.runlogState) el.runlogState.dataset.phase = RL.phase;
+    if (el.runlogStateText) el.runlogStateText.textContent = RUNLOG_PHASE_LABEL[RL.phase] || String(RL.phase).toUpperCase();
+
+    while (el.runlogList.firstChild) el.runlogList.removeChild(el.runlogList.firstChild);
+    const hiddenCount = Math.max(0, RL.entries.length - RUNLOG_MAX_ROWS);
+    const shown = hiddenCount ? RL.entries.slice(-RUNLOG_MAX_ROWS) : RL.entries;
+    if (hiddenCount) {
+      const more = document.createElement('li');
+      more.className = 'runlog-more';
+      more.textContent = '… 更早 ' + hiddenCount + ' 条记录';
+      el.runlogList.appendChild(more);
+    }
+    shown.forEach((entry, idx) => {
+      const row = document.createElement('li');
+      row.className = 'runlog-row' + (idx === shown.length - 1 ? ' is-new' : '');
+      row.dataset.tone = entry.tone || 'base';
+
+      const head = document.createElement('div');
+      head.className = 'runlog-rowhead';
+      const time = document.createElement('span');
+      time.className = 'runlog-time';
+      time.textContent = runLogTime(entry.t);
+      const label = document.createElement('span');
+      label.className = 'runlog-label';
+      label.textContent = entry.label;
+      const code = document.createElement('span');
+      code.className = 'runlog-code';
+      code.textContent = entry.code;
+      head.append(time, label, code);
+      row.appendChild(head);
+      appendRunlogSource(row, entry.src || RUNLOG_SOURCE[entry.code]);
+      el.runlogList.appendChild(row);
+    });
+
+    if (el.runlogOutput) {
+      el.runlogOutput.hidden = !RL.output;
+      if (RL.output && el.runlogOutputText) el.runlogOutputText.textContent = MESSAGE_TEXT;
+    }
+    if (el.runlogPast && el.runlogPastList) {
+      el.runlogPast.hidden = RL.history.length === 0;
+      while (el.runlogPastList.firstChild) el.runlogPastList.removeChild(el.runlogPastList.firstChild);
+      RL.history.slice(-2).forEach((h) => {
+        const row = document.createElement('li');
+        row.className = 'runlog-past-row';
+        const run = document.createElement('span');
+        run.className = 'runlog-past-run';
+        run.textContent = runLogFormatRun(h.run);
+        const sum = document.createElement('span');
+        sum.className = 'runlog-past-sum';
+        sum.textContent = h.summary;
+        row.append(run, sum);
+        el.runlogPastList.appendChild(row);
+      });
+    }
+
+    if (flow) {
+      if (follow) {
+        // Follow the newest card: if it fits, show it whole; if it is taller than the
+        // viewport of the log, align its header to the top so its event/source stay in context.
+        const rows = el.runlogList.querySelectorAll('.runlog-row');
+        const last = rows.length ? rows[rows.length - 1] : null;
+        const maxScroll = Math.max(0, flow.scrollHeight - flow.clientHeight);
+        if (last) {
+          const flowRect = flow.getBoundingClientRect();
+          const rowRect = last.getBoundingClientRect();
+          const rowTop = rowRect.top - flowRect.top + flow.scrollTop;
+          const want = rowRect.height > flow.clientHeight - 8 ? rowTop - 14 : maxScroll;
+          flow.scrollTop = Math.max(0, Math.min(maxScroll, want));
+        } else {
+          flow.scrollTop = 0;
+        }
+      } else {
+        flow.scrollTop = prevScroll;
+      }
+    }
+    RL.autoScroll = false;
+  }
+
+  function runLogSetPhase(phase) {
+    if (RL.phase === phase) return;
+    RL.phase = phase;
+    runLogRender();
+  }
+
+  function runLogAdd(code, label, t, tone) {
+    const src = RUNLOG_SOURCE[code] || null;
+    RL.entries.push({ code: code, label: label, t: Math.max(0, t), tone: tone || 'base', src: src });
+    RL.autoScroll = true;
+    runLogRender();
+  }
+
+  function runLogSummary() {
+    const milestone = { GATHER: '汇聚', TREE: '成树', WORDS: '成句', HOME: '归树' };
+    const seq = [];
+    for (const e of RL.entries) {
+      const label = milestone[e.code];
+      if (label && seq[seq.length - 1] !== label) seq.push(label);
+    }
+    if (!seq.length) return '开场';
+    if (seq.length > 4) return '…→' + seq.slice(-4).join('→');
+    return seq.join('→');
+  }
+
+  function runLogArchive() {
+    RL.history.push({ run: RL.run, summary: runLogSummary() });
+    RL.history = RL.history.slice(-2);
+    RL.run += 1;
+  }
+
+  function runLogClearCurrent() {
+    RL.entries = [];
+    RL.output = false;
+    RL.initDone = false;
+    RL.gatherDone = false;
+    RL.starDone = false;
+    RL.treeDone = false;
+    RL.skipDone = false;
+    RL.click = false;
+    RL.wordsDone = false;
+    RL.returnDone = false;
+    RL.phase = 'gathering';
+    RL.autoScroll = true;
+    runLogRender();
+  }
+
+  // A click on the formed tree starts (on=true) or reverses (on=false) the star-written message.
+  function runLogOnClick(on) {
+    const t = S.time;
+    runLogSetPhase(on ? 'writing' : 'returning');
+    runLogAdd('TAP', '轻点画面', t, 'rose');
+    if (on) {
+      runLogAdd('WRITE', '星光成句', t, 'rose');
+      RL.click = true;
+      RL.wordsDone = false;
+      RL.returnDone = false;
+    } else {
+      runLogAdd('BACK', '星光归树', t, 'rose');
+      RL.click = false;
+      RL.returnDone = false;
+    }
+  }
+
+  // Called from renderFrame so capture/seek/reduced states reconstruct a consistent log too.
+  function syncRunLog() {
+    if (!el.runlog) return;
+    const t = S.time;
+    const p = S.messageProgress;
+    const skipIntro = S.reduced && S.skippedIntro;
+    if (skipIntro) {
+      if (!RL.skipDone) {
+        runLogAdd('INIT', '星尘苏醒', 0, 'base');
+        runLogAdd('SKIP', '减少动态', 0, 'cool');
+        RL.skipDone = true;
+      }
+      if (t >= S.formedAt && !RL.treeDone) {
+        runLogAdd('TREE', '圣诞树成树', S.formedAt, 'warm');
+        RL.treeDone = true;
+      }
+    } else {
+      if (t >= 0.10 && !RL.initDone) { runLogAdd('INIT', '星尘苏醒', 0, 'base'); RL.initDone = true; }
+      if (t >= 0.70 && !RL.gatherDone) { runLogAdd('GATHER', '星光汇聚', 0.70, 'base'); RL.gatherDone = true; }
+      if (t >= S.starFormAt && !RL.starDone) {
+        runLogAdd('STAR', '树顶星点亮', S.starFormAt, 'warm');
+        RL.starDone = true;
+      }
+      if (t >= S.formedAt && !RL.treeDone) {
+        runLogAdd('TREE', '圣诞树成树', S.formedAt, 'warm');
+        RL.treeDone = true;
+      }
+    }
+    if (RL.treeDone && RL.phase === 'gathering') runLogSetPhase('ready');
+
+    if (S.messageOn) {
+      if (!RL.click) {
+        // Capture / forced states may enter the message without a pointer event: synthesize the click.
+        const synthT = Math.max(0.1, Math.min(t, Math.max(S.formedAt, t - 2.7)));
+        runLogSetPhase('writing');
+        runLogAdd('TAP', '轻点画面', synthT, 'rose');
+        runLogAdd('WRITE', '星光成句', synthT, 'rose');
+        RL.click = true;
+        RL.wordsDone = false;
+        RL.returnDone = false;
+      }
+      if (p >= 0.999 && !RL.wordsDone) {
+        RL.wordsDone = true;
+        RL.output = true;
+        runLogSetPhase('message');
+        runLogAdd('WORDS', '成句完成', t, 'done');
+      }
+    } else if (RL.phase === 'returning' && !RL.returnDone && p <= 0.001) {
+      RL.returnDone = true;
+      runLogSetPhase('ready');
+      runLogAdd('HOME', '圣诞树归来', t, 'cool');
+    }
   }
 
   /* ---------------------------- layout + extra particles ---------------------------- */
@@ -5096,6 +5957,7 @@ void main() {
     S.starScreen = { x: starPos.screenX, y: starPos.screenY };
 
     S.messageProgress = morphProgressAt(t);
+    syncRunLog();
     const introTrail = !S.reduced && t > 0.32 && t < S.introDuration + 0.45;
     const burstTrail = !S.reduced && S.burstStart > -50 && (t - S.burstStart) >= 0 && (t - S.burstStart) < BURST_DURATION;
     const morphTrail = !S.reduced && S.messageProgress > 0.001 && S.messageProgress < 0.999;
@@ -5163,6 +6025,8 @@ void main() {
   let spinTimer = 0;
 
   function replay(fromButton) {
+    runLogArchive();
+    runLogClearCurrent();
     S.time = 0;
     S.paused = false;
     S.playing = true;
@@ -5227,6 +6091,7 @@ void main() {
     S.morph = { from: -100, dur: 1, base: 0, dir: 0 };
     el.app.classList.remove('is-message');
     if (el.message) el.message.textContent = '';
+    runLogClearCurrent();
     S.pointer.active = false;
     if (S.overlay) S.overlay.clear();
     updateStageClasses(true);
@@ -5258,6 +6123,14 @@ void main() {
       awake: S.awake,
       formed: S.formed,
       message: { on: !!S.messageOn, progress: +morphProgressAt(S.time).toFixed(3), morphing: !morphStable(), text: MESSAGE_TEXT },
+      runlog: {
+        run: RL.run,
+        phase: RL.phase,
+        output: RL.output,
+        entries: RL.entries.map((e) => ({ code: e.code, label: e.label, t: +e.t.toFixed(2), source: e.src ? e.src.file : null, hasExplain: !!(e.src && e.src.explain) })),
+        sourceCount: Object.keys(RUNLOG_SOURCE).length,
+        history: RL.history.map((h) => ({ run: h.run, summary: h.summary }))
+      },
       capture: S.capture,
       skippedIntro: S.skippedIntro,
       starFormAt: S.starFormAt,
@@ -5322,7 +6195,7 @@ void main() {
 
   function handlePointerDown(e) {
     if (e.button != null && e.button !== 0) return;
-    if (e.target && e.target.closest && e.target.closest('button, a, [data-no-burst]')) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, [data-no-burst], .runlog')) return;
     const c = pointerCoords(e);
     const x = c.x, y = c.y;
     const formed = S.time >= S.formedAt || S.skippedIntro;
