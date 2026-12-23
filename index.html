@@ -1,15 +1,18 @@
 <!doctype html>
-<!-- Built from src/ by build.mjs — edit the sources, then run: node build.mjs -->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050818">
-  <title>星光圣诞树 · A Tree of Starlight</title>
-  <meta name="description" content="漫天星屑，为你汇聚成一棵圣诞树。Merry Christmas — 愿每一束微光，都为你而来。">
+  <title>星光特快 · The Starlight Express</title>
+  <meta name="description" content="点点星光聚成一列呼啸的蒸汽火车，沿螺旋星轨升空，到顶时轨迹落成一棵圣诞树。Merry Christmas — 愿每一束微光，都驶向你的圣诞。">
+  <meta property="og:title" content="星光特快 · The Starlight Express">
+  <meta property="og:description" content="点点星光聚成一列呼啸的蒸汽火车，沿螺旋星轨升空，到顶时轨迹落成一棵圣诞树。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="preview/desktop-1440x900.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23060a1c'/%3E%3Cpath d='M12 3.2c.5 4.8 3.9 8.2 8.8 8.8-4.9.6-8.3 4-8.8 8.8-.5-4.8-3.9-8.2-8.8-8.8 4.9-.6 8.3-4 8.8-8.8Z' fill='%23ffdca0'/%3E%3C/svg%3E">
   <style>/* ============================================================
-   星光圣诞树 · A Tree of Starlight
+   星光特快 · The Starlight Express
    Typography, layout and UI chrome. All scene rendering is WebGL.
    ============================================================ */
 
@@ -255,6 +258,42 @@ body {
   padding: 0;
 }
 
+.btn-sound {
+  position: relative;
+}
+
+.btn-sound .btn-svg-sound-on {
+  display: none;
+}
+
+.btn-sound .btn-svg-sound-off {
+  opacity: 0.76;
+}
+
+.btn-sound.is-on .btn-svg-sound-on {
+  display: block;
+}
+
+.btn-sound.is-on .btn-svg-sound-off {
+  display: none;
+}
+
+.btn-sound.is-on {
+  border-color: rgba(255, 227, 183, 0.34);
+  color: #fff5e2;
+}
+
+.app.is-whistle .btn-sound {
+  border-color: rgba(255, 226, 180, 0.6);
+  color: #fff7e9;
+  animation: soundPulse 1.45s ease-in-out infinite;
+}
+
+@keyframes soundPulse {
+  0%, 100% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22), 0 0 0 0 rgba(255, 215, 158, 0); }
+  50% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22), 0 0 0 7px rgba(255, 215, 158, 0.1), 0 0 24px rgba(255, 207, 138, 0.22); }
+}
+
 .btn-replay {
   padding-left: 14px;
   padding-right: 16px;
@@ -421,10 +460,10 @@ body {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-.app.is-formed .subtitle {
+.app.is-awake .subtitle {
   opacity: 1;
   transform: none;
-  transition: opacity 1.4s var(--ease-out) 0.55s, transform 1.4s var(--ease-out) 0.55s;
+  transition: opacity 1.5s var(--ease-out) 0.45s, transform 1.5s var(--ease-out) 0.45s;
 }
 
 .subtitle-gem {
@@ -453,9 +492,9 @@ body {
   white-space: nowrap;
 }
 
-.app.is-formed .edge-caption {
+.app.is-awake .edge-caption {
   opacity: 1;
-  transition: opacity 1.8s ease 1.1s;
+  transition: opacity 2.2s ease 1.2s;
 }
 
 .edge-caption-left {
@@ -468,490 +507,6 @@ body {
   transform: translateY(-50%);
 }
 
-
-/* ------------------------------------------------------------
-   Runtime log — translucent bottom-layer playthrough record
-   with a scrollable annotated source stream
-   (sits beside the main scene, below fx/scrim/stage in z-order)
-   ------------------------------------------------------------ */
-
-.runlog {
-  position: absolute;
-  z-index: 1;
-  left: clamp(12px, 1.2vw, 56px);
-  top: clamp(84px, calc(50vh - 210px), 350px);
-  width: clamp(196px, 18vw, 300px);
-  max-height: clamp(360px, 64vh, 600px);
-  display: flex;
-  flex-direction: column;
-  padding: 12px 11px 10px;
-  border: 1px solid rgba(247, 227, 193, 0.14);
-  border-radius: 14px;
-  background:
-    linear-gradient(165deg, rgba(7, 11, 26, 0.60) 0%, rgba(7, 11, 26, 0.42) 58%, rgba(7, 11, 26, 0.32) 100%);
-  -webkit-backdrop-filter: blur(8px) saturate(1.08);
-  backdrop-filter: blur(8px) saturate(1.08);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  color: rgba(247, 238, 224, 0.82);
-  pointer-events: auto;
-  -webkit-user-select: text;
-  user-select: text;
-  opacity: 0;
-  transform: translateX(-10px);
-  transition: opacity 1.4s var(--ease-out) 0.35s, transform 1.4s var(--ease-out) 0.35s;
-  overflow: hidden;
-}
-
-@media (min-width: 1281px) {
-  .runlog {
-    left: clamp(56px, 4.2vw, 80px);
-  }
-}
-
-.app.is-awake .runlog {
-  opacity: 1;
-  transform: none;
-}
-
-.app.is-message .runlog {
-  opacity: 0.94;
-  transition: opacity 1.2s var(--ease-out);
-}
-
-.runlog-head {
-  flex: none;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.runlog-kicker {
-  font-family: var(--font-serif);
-  font-size: 8px;
-  font-weight: 500;
-  letter-spacing: 0.30em;
-  text-transform: uppercase;
-  color: rgba(255, 228, 188, 0.66);
-  white-space: nowrap;
-}
-
-.runlog-run {
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.12em;
-  color: rgba(255, 230, 194, 0.54);
-  white-space: nowrap;
-}
-
-.runlog-meta {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 7px;
-}
-
-.runlog-title {
-  font-family: var(--font-serif-cn);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  color: rgba(251, 241, 226, 0.9);
-  white-space: nowrap;
-}
-
-.runlog-state {
-  --state-color: rgba(255, 224, 176, 0.78);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 7.5px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  color: var(--state-color);
-  white-space: nowrap;
-  transition: color 0.5s ease;
-}
-
-.runlog-state b {
-  font-weight: 400;
-}
-
-.runlog-state i {
-  display: block;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 9px currentColor;
-  animation: runlogPulse 2.4s ease-in-out infinite;
-}
-
-.runlog-state[data-phase="gathering"] { --state-color: rgba(252, 217, 164, 0.82); }
-.runlog-state[data-phase="ready"] { --state-color: rgba(190, 232, 222, 0.84); }
-.runlog-state[data-phase="writing"] { --state-color: rgba(255, 197, 177, 0.88); }
-.runlog-state[data-phase="message"] { --state-color: rgba(255, 225, 172, 0.95); }
-.runlog-state[data-phase="returning"] { --state-color: rgba(183, 219, 243, 0.86); }
-
-@keyframes runlogPulse {
-  0%, 100% { opacity: 0.45; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1); }
-}
-
-.runlog-rule {
-  flex: none;
-  height: 1px;
-  margin: 9px 0 7px;
-  background: linear-gradient(90deg, rgba(248, 225, 190, 0.22), rgba(248, 225, 190, 0.035));
-}
-
-.runlog-note {
-  flex: none;
-  margin: 0 0 7px;
-  font-family: var(--font-ui);
-  font-size: 8px;
-  letter-spacing: 0.06em;
-  color: rgba(245, 231, 211, 0.46);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.runlog-flow {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1px 4px 2px 0;
-  margin-right: -3px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(246, 219, 175, 0.36) transparent;
-  outline: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6px, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 6px, #000 100%);
-}
-
-.runlog-flow::-webkit-scrollbar {
-  width: 5px;
-}
-
-.runlog-flow::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.runlog-flow::-webkit-scrollbar-thumb {
-  background: rgba(246, 219, 175, 0.34);
-  border-radius: 999px;
-}
-
-.runlog-flow:focus-visible {
-  outline: 2px solid rgba(255, 229, 184, 0.72);
-  outline-offset: -2px;
-  border-radius: 8px;
-}
-
-.runlog-list {
-  list-style: none;
-  margin: 0;
-  padding: 6px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.runlog-more {
-  font-family: var(--font-ui);
-  font-size: 8px;
-  letter-spacing: 0.08em;
-  color: rgba(245, 231, 211, 0.42);
-  padding: 0 2px 1px;
-}
-
-.runlog-row {
-  --row-accent: rgba(255, 222, 176, 0.5);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-  padding: 7px 8px 8px;
-  border: 1px solid rgba(247, 227, 193, 0.085);
-  border-radius: 10px;
-  background: rgba(3, 6, 16, 0.30);
-  transition: border-color 0.5s ease, background 0.5s ease;
-}
-
-.runlog-row.is-new {
-  border-color: rgba(255, 226, 183, 0.18);
-  background: rgba(4, 8, 20, 0.42);
-  animation: runlogIn 0.6s var(--ease-out) both;
-}
-
-.runlog-row[data-tone="base"] { --row-accent: rgba(185, 220, 243, 0.55); }
-.runlog-row[data-tone="warm"] { --row-accent: rgba(255, 215, 152, 0.72); }
-.runlog-row[data-tone="rose"] { --row-accent: rgba(255, 190, 174, 0.74); }
-.runlog-row[data-tone="done"] { --row-accent: rgba(255, 232, 187, 0.92); }
-.runlog-row[data-tone="cool"] { --row-accent: rgba(202, 236, 230, 0.68); }
-
-.runlog-rowhead {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  min-width: 0;
-}
-
-.runlog-time {
-  flex: none;
-  min-width: 26px;
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.02em;
-  color: rgba(247, 228, 196, 0.58);
-}
-
-.runlog-label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-serif-cn);
-  font-size: clamp(10.5px, 0.84vw, 12px);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: rgba(250, 241, 227, 0.88);
-}
-
-.runlog-code {
-  flex: none;
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 7.5px;
-  letter-spacing: 0.08em;
-  color: rgba(245, 226, 196, 0.48);
-  text-transform: uppercase;
-}
-
-.runlog-row[data-tone="warm"] .runlog-label { color: rgba(255, 235, 206, 0.9); }
-.runlog-row[data-tone="rose"] .runlog-label { color: rgba(255, 219, 203, 0.92); }
-.runlog-row[data-tone="done"] .runlog-label { color: rgba(255, 235, 202, 0.96); }
-.runlog-row[data-tone="cool"] .runlog-label { color: rgba(211, 239, 233, 0.88); }
-.runlog-row[data-tone="warm"] .runlog-time { color: rgba(255, 225, 178, 0.64); }
-.runlog-row[data-tone="rose"] .runlog-time { color: rgba(255, 203, 183, 0.68); }
-.runlog-row[data-tone="done"] .runlog-time { color: rgba(255, 226, 178, 0.78); }
-.runlog-row[data-tone="cool"] .runlog-time { color: rgba(190, 229, 223, 0.68); }
-
-.runlog-row.is-new .runlog-label {
-  color: #fff2dc;
-  text-shadow: 0 0 18px rgba(255, 205, 145, 0.35);
-}
-
-.runlog-row.is-new[data-tone="rose"] .runlog-label { color: #ffe8dc; }
-.runlog-row.is-new[data-tone="cool"] .runlog-label { color: #e5fbf6; }
-
-@keyframes runlogIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.runlog-src {
-  min-width: 0;
-  padding: 6px 8px 7px;
-  border-left: 2px solid var(--row-accent);
-  border-radius: 0 7px 7px 0;
-  background: rgba(2, 5, 14, 0.58);
-}
-
-.runlog-file {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 7px;
-  letter-spacing: 0.08em;
-  color: rgba(245, 226, 196, 0.46);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.runlog-file b {
-  flex: none;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  color: rgba(255, 224, 178, 0.66);
-}
-
-.runlog-file code {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font: inherit;
-  color: rgba(245, 226, 196, 0.44);
-  text-align: right;
-}
-
-.runlog-pre {
-  margin: 0;
-  padding: 0;
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: clamp(8px, 0.62vw, 9.5px);
-  line-height: 1.66;
-  color: rgba(255, 243, 226, 0.9);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  tab-size: 2;
-  text-align: left;
-}
-
-.runlog-pre code {
-  font: inherit;
-  color: inherit;
-  white-space: inherit;
-}
-
-.runlog-comment {
-  color: rgba(176, 213, 196, 0.62);
-  font-style: italic;
-}
-
-.runlog-explain {
-  margin: 6px 0 0;
-  font-family: var(--font-serif-cn);
-  font-size: clamp(9.5px, 0.74vw, 11px);
-  line-height: 1.72;
-  letter-spacing: 0.02em;
-  color: rgba(247, 237, 221, 0.86);
-  text-align: left;
-}
-
-.runlog-explain-tag {
-  display: inline-block;
-  margin-right: 5px;
-  padding: 1px 4px;
-  border: 1px solid rgba(255, 224, 176, 0.24);
-  border-radius: 3px;
-  font-family: var(--font-ui);
-  font-size: 7px;
-  line-height: 1.35;
-  letter-spacing: 0.1em;
-  color: rgba(255, 228, 184, 0.78);
-  vertical-align: 1px;
-}
-
-.runlog-foot {
-  flex: none;
-  min-height: 0;
-}
-
-.runlog-output {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 9px;
-  padding-top: 8px;
-  border-top: 1px dashed rgba(248, 225, 190, 0.16);
-}
-
-.runlog-output-label {
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 7px;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  color: rgba(255, 222, 176, 0.48);
-}
-
-.runlog-output-text {
-  font-family: var(--font-serif-cn);
-  font-size: clamp(11px, 0.92vw, 13px);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: #ffe7bf;
-  text-shadow: 0 0 18px rgba(255, 196, 124, 0.42);
-  white-space: nowrap;
-  animation: runlogIn 0.8s var(--ease-out) both;
-}
-
-.runlog-past {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 9px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(248, 225, 190, 0.08);
-}
-
-.runlog-past-label {
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 7px;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  color: rgba(245, 225, 195, 0.34);
-}
-
-.runlog-past-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.runlog-past-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  min-width: 0;
-  font-family: var(--font-ui);
-  font-size: 8px;
-  line-height: 1.45;
-  color: rgba(244, 234, 218, 0.52);
-}
-
-.runlog-past-run {
-  flex: none;
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 7px;
-  letter-spacing: 0.08em;
-  color: rgba(250, 230, 200, 0.36);
-  padding-top: 1px;
-}
-
-.runlog-past-sum {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  letter-spacing: 0.025em;
-}
-
-@media (max-width: 1000px), (max-height: 520px) {
-  .runlog {
-    display: none;
-  }
-}
-
-@media (max-width: 1200px) and (max-height: 640px) {
-  .runlog {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .runlog,
-  .runlog-state i,
-  .runlog-row.is-new,
-  .runlog-output-text {
-    animation: none !important;
-    transition: none !important;
-  }
-}
 
 /* ------------------------------------------------------------
    Footer hint & corner captions
@@ -995,16 +550,64 @@ body {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-.app.is-formed .hint {
+.app.is-awake .hint {
   opacity: 1;
   transform: none;
-  transition: opacity 1.1s var(--ease-out) 0.75s, transform 1.1s var(--ease-out) 0.75s;
+  transition: opacity 1.2s var(--ease-out) 0.55s, transform 1.2s var(--ease-out) 0.55s;
 }
 
 .hint-piece {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.hint-journey {
+  color: rgba(255, 238, 212, 0.9);
+}
+
+.hint-sound {
+  display: none;
+  margin-left: 2px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(246, 225, 191, 0.2);
+  color: rgba(255, 231, 196, 0.92);
+}
+
+.hint-sound .hint-svg {
+  color: rgba(255, 224, 172, 0.95);
+}
+
+.app.is-whistle:not(.is-sound-on) .hint-sound {
+  display: inline-flex;
+}
+
+.hint-click {
+  display: none;
+}
+
+.app.is-formed .hint-journey {
+  display: none;
+}
+
+.app.is-formed .hint-click {
+  display: inline-flex;
+}
+
+.hint-piece.hint-key-only {
+  display: none;
+}
+
+.hint-sep.hint-key-only {
+  display: none;
+}
+
+.app.is-formed .hint-piece.hint-key-only {
+  display: inline-flex;
+}
+
+.app.is-formed .hint-sep.hint-key-only {
+  display: inline-block;
 }
 
 .hint-after {
@@ -1072,9 +675,9 @@ body {
   transition: opacity 0.25s ease;
 }
 
-.app.is-formed .corner {
+.app.is-awake .corner {
   opacity: 1;
-  transition: opacity 1.6s ease 1.15s;
+  transition: opacity 1.8s ease 0.9s;
 }
 
 .corner-left {
@@ -1125,6 +728,11 @@ body {
 @keyframes loaderPulse {
   0%, 100% { transform: scale(0.84) rotate(0deg); opacity: 0.58; }
   50% { transform: scale(1.08) rotate(45deg); opacity: 1; }
+}
+
+.loader-sub {
+  max-width: 88vw;
+  text-align: center;
 }
 
 .loader-text {
@@ -1542,50 +1150,26 @@ html.capture-mode .loader {
 </style>
 </head>
 <body>
-  <div id="app" class="app" data-stage="gather">
+  <div id="app" class="app" data-stage="dust" aria-describedby="story-desc">
     <canvas id="gl" class="layer layer-gl" aria-hidden="true"></canvas>
     <canvas id="fx" class="layer layer-fx" aria-hidden="true"></canvas>
     <div class="morph-scrim" aria-hidden="true"></div>
 
-    <!-- Runtime log: a translucent bottom-layer record of this playthrough, set beside the main scene.
-         Every event carries a real source excerpt and a Chinese explanation. -->
-    <aside class="runlog" id="runlog" aria-label="运行记录与源代码">
-      <div class="runlog-head">
-        <span class="runlog-kicker">Runtime Log</span>
-        <span class="runlog-run" id="runlog-run">RUN 01</span>
-      </div>
-      <div class="runlog-meta">
-        <span class="runlog-title">运行记录</span>
-        <span class="runlog-state" id="runlog-state" data-phase="gathering"><i></i><b id="runlog-state-text">GATHERING</b></span>
-      </div>
-      <div class="runlog-rule" aria-hidden="true"></div>
-      <div class="runlog-note" aria-hidden="true">每条记录附源码节选与中文解释 · 可滚动</div>
-      <div class="runlog-flow" id="runlog-flow" tabindex="0" role="region" aria-label="运行记录与源代码，可滚动">
-        <ol class="runlog-list" id="runlog-list"></ol>
-      </div>
-      <div class="runlog-foot">
-        <div class="runlog-output" id="runlog-output" hidden>
-          <span class="runlog-output-label">Output · 本次成句</span>
-          <span class="runlog-output-text" id="runlog-output-text">昌雅雯，在一起好不</span>
-        </div>
-        <div class="runlog-past" id="runlog-past" hidden>
-          <span class="runlog-past-label">Past Runs</span>
-          <ol class="runlog-past-list" id="runlog-past-list"></ol>
-        </div>
-      </div>
-    </aside>
-
     <header class="topbar">
-      <div class="brand" aria-label="Noël · A Tree of Starlight">
+      <div class="brand" aria-label="Noël · The Starlight Express">
         <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.62 5.7 4.68 9.78 10.4 10.4-5.72.62-9.78 4.7-10.4 10.4C11.38 16.7 7.3 12.62 1.6 12 7.3 11.38 11.38 7.3 12 1.6Z" fill="currentColor"/></svg>
         <span class="brand-name">NOËL</span>
         <span class="brand-rule" aria-hidden="true"></span>
         <span class="brand-year">MMXXVI</span>
       </div>
       <div class="controls" role="group" aria-label="页面控制">
-        <button id="btn-replay" class="btn btn-replay" type="button" aria-label="重聚星光（快捷键 R）" title="重聚星光 (R)">
+        <button id="btn-replay" class="btn btn-replay" type="button" aria-label="重聚星光，重新出发（快捷键 R）" title="重聚星光 (R)">
           <svg class="btn-svg btn-svg-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.2 4.4v5.8h-5.8"/></svg>
           <span class="btn-label">重聚星光</span>
+        </button>
+        <button id="btn-sound" class="btn btn-icon btn-sound" type="button" aria-label="开启声音（鸣笛）" aria-pressed="false" title="开启声音 (M)">
+          <svg class="btn-svg btn-svg-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.4V6.1L7.2 9.5H4Z"/><path d="M15 9a4.2 4.2 0 0 1 0 6"/><path d="M17.7 6.5a8 8 0 0 1 0 11"/></svg>
+          <svg class="btn-svg btn-svg-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.4V6.1L7.2 9.5H4Z"/><path d="M15.4 9.6l4.4 4.8"/><path d="M19.8 9.6l-4.4 4.8"/></svg>
         </button>
         <button id="btn-fullscreen" class="btn btn-icon" type="button" aria-label="进入全屏" aria-pressed="false" title="全屏">
           <svg class="btn-svg btn-svg-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M4 15v5h5"/></svg>
@@ -1598,7 +1182,7 @@ html.capture-mode .loader {
       <section class="hero" aria-labelledby="hero-title">
         <div class="eyebrow">
           <span class="eyebrow-line" aria-hidden="true"></span>
-          <span class="eyebrow-text">A Gathering of Stars</span>
+          <span class="eyebrow-text">The Starlight Express</span>
           <span class="eyebrow-gem" aria-hidden="true">✦</span>
           <span class="eyebrow-year">MMXXVI</span>
           <span class="eyebrow-line" aria-hidden="true"></span>
@@ -1607,53 +1191,57 @@ html.capture-mode .loader {
         <p class="subtitle">
           <span>愿每一束微光</span>
           <span class="subtitle-gem" aria-hidden="true">✦</span>
-          <span>都为你而来</span>
+          <span>都驶向你的圣诞</span>
         </p>
       </section>
 
-      <div class="edge-caption edge-caption-left" aria-hidden="true">A Tree of Starlight</div>
-      <div class="edge-caption edge-caption-right" aria-hidden="true">Made of Light &amp; Winter</div>
+      <div class="edge-caption edge-caption-left" aria-hidden="true">The Starlight Express</div>
+      <div class="edge-caption edge-caption-right" aria-hidden="true">Made of Light &amp; Wonder</div>
     </main>
 
     <footer class="footer">
       <div class="hint" id="hint" aria-label="互动提示">
-        <span class="hint-piece hint-mouse">
+        <span class="hint-piece hint-journey">
           <svg class="hint-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c.5 4.8 3.9 8.2 8.8 8.8-4.9.6-8.3 4-8.8 8.8-.5-4.8-3.9-8.2-8.8-8.8 4.9-.6 8.3-4 8.8-8.8Z" fill="currentColor"/></svg>
-          移动鼠标，星屑会追随你
+          <span id="hint-journey-text">星尘正在醒来</span>
         </span>
-        <span class="hint-sep hint-mouse" aria-hidden="true"></span>
-        <span class="hint-piece">
+        <span class="hint-piece hint-click">
           <svg class="hint-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c.5 4.8 3.9 8.2 8.8 8.8-4.9.6-8.3 4-8.8 8.8-.5-4.8-3.9-8.2-8.8-8.8 4.9-.6 8.3-4 8.8-8.8Z" fill="currentColor"/></svg>
           <span class="hint-before">轻点画面空白处，点开星光里的一句话</span>
           <span class="hint-after">轻点画面空白处，让星光回到树上</span>
         </span>
+        <span class="hint-piece hint-sound" aria-hidden="true">
+          <svg class="hint-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.4V6.1L7.2 9.5H4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>可开鸣笛</span>
+        </span>
         <span class="hint-sep hint-key-only" aria-hidden="true"></span>
         <span class="hint-piece hint-key-only"><kbd>R</kbd> 重聚星光</span>
       </div>
-      <div class="corner corner-left" aria-hidden="true">Stardust · 2026</div>
+      <div class="corner corner-left" aria-hidden="true">Stardust Express · 2026</div>
       <div class="corner corner-right" aria-hidden="true">Made of Light</div>
     </footer>
 
+    <p id="story-desc" class="sr-only">点点星光汇聚成一列鸣笛的蒸汽火车；火车沿螺旋星轨升空，留下金色星轨；抵达树顶时，星轨绽放成一棵圣诞树。轻点画面空白处，星光会写成一句话。</p>
     <p id="star-message" class="sr-only" aria-live="polite"></p>
 
     <div class="loader" id="loader" role="status" aria-live="polite">
       <div class="loader-orb" aria-hidden="true">
         <svg viewBox="0 0 48 48"><path d="M24 3.4c1.2 11.2 9.4 19.4 20.6 20.6C33.4 25.2 25.2 33.4 24 44.6 22.8 33.4 14.6 25.2 3.4 24 14.6 22.8 22.8 14.6 24 3.4Z" fill="currentColor"/></svg>
       </div>
-      <div class="loader-text">正在收集星光</div>
-      <div class="loader-sub">GATHERING STARLIGHT</div>
+      <div class="loader-text">正在点亮星光列车</div>
+      <div class="loader-sub">SUMMONING THE STARLIGHT EXPRESS</div>
     </div>
 
     <div class="fallback" id="fallback" hidden role="alert">
       <div class="fallback-star" aria-hidden="true">✦</div>
-      <h2 class="fallback-title">星光暂时隐去了</h2>
+      <h2 class="fallback-title">星光列车暂时隐去了</h2>
       <p class="fallback-text" id="fallback-text">当前浏览器未能启动 WebGL2 渲染。请使用新版 Chrome / Edge 打开本页面，并确认已开启硬件加速。</p>
       <button class="btn fallback-btn" type="button" onclick="location.reload()">重新点亮</button>
     </div>
   </div>
 
   <noscript>
-    <div class="noscript">请启用 JavaScript 以观看星光汇聚成树。</div>
+    <div class="noscript">请启用 JavaScript 以观看星光特快。</div>
   </noscript>
 
   <script>/*!
@@ -3435,6 +3023,686 @@ html.capture-mode .loader {
   };
 });
 </script>
+  <script>/*!
+ * StarTrainLayout — deterministic point-cloud layout for the "starlight steam train"
+ * ---------------------------------------------------------------------------
+ * Classic browser script:  <script src="src/train-layout.js"><\/script>  ->  window.StarTrainLayout
+ *   const { points, count, meta } = StarTrainLayout.buildTrainPoints({ count: 16708, seed: 20261225 });
+ *
+ * points: Float32Array(count * 3) -> [x, y, tone] in design units.
+ *   x right in [-0.5, 0.5], y up in [-0.23, 0.23]; train centred at (0,0); head faces +x.
+ *   tone: 0 ivory body | 1 gold trim | 2 amber window/lamp | 3 emerald | 4 rose | 5 cyan
+ *         6 white-hot glints & star dust | 7 dark-gold wheels / underframe.
+ *
+ * Any count is supported (desktop 16708, mobile ~10k, or 3000): each tone draws its exact
+ * share of points by inverse-CDF sampling from its own pixel pool (with replacement + jitter),
+ * so counts above the pool size simply add more sparkle instead of failing.
+ *
+ * How it is built (deterministic, no network):
+ *   1. A hand-authored side-view vector illustration of a classic steam locomotive is drawn into
+ *      8 offscreen per-tone alpha masks on Canvas2D (1000 px per world unit).
+ *   2. Masks are read back: every pixel gets a priority-resolved tone and an edge-weighted
+ *      sampling weight (silhouette / trim edges denser than flat interiors); each tone then
+ *      receives its exact share of points via inverse-CDF sampling + sub-pixel jitter.
+ *   3. A small set of floating white star-dust points is scattered around chimney, headlamp,
+ *      roof, wheels and cowcatcher (still inside the design box, keeping the bbox clean).
+ *   4. Points are shuffled (seeded Fisher-Yates) so any prefix mixes all tones.
+ *
+ * meta.anchors: chimneyTop, headlamp, cabWindow, wheels:[[x,y,r],...] (+ a few extras).
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.StarTrainLayout = api;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
+  'use strict';
+
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+
+  var DESIGN = Object.freeze({ minX: -0.5, maxX: 0.5, minY: -0.23, maxY: 0.23, width: 1.0, height: 0.46 });
+  var DEFAULT_COUNT = 6000;
+  var DEFAULT_SEED = 20261225;
+
+  var TONE_NAMES = ['ivory', 'gold', 'amber', 'emerald', 'rose', 'cyan', 'white', 'darkGold'];
+  var TONE_COLORS = ['#ffe1ad', '#ffc24f', '#ff9a34', '#3fe08a', '#ff5c7a', '#6fe6ff', '#fffbe8', '#d19a4a'];
+  // tone shares: ivory 54.5% + darkGold 12.4% = 66.9% warm; gold trim 13%, amber 7.5%,
+  // emerald/rose/cyan 9.8%, white-hot 2.8%.
+  var TONE_SHARES = [0.530, 0.145, 0.075, 0.032, 0.034, 0.032, 0.028, 0.124];
+
+  // World-space anchors (head faces +x).
+  var WHEELS = [
+    [-0.255, -0.146, 0.081], // driver 1 (rear)
+    [-0.060, -0.146, 0.081], // driver 2 (middle)
+    [0.135, -0.146, 0.081],  // driver 3 (front)
+    [0.365, -0.186, 0.042],  // leading truck wheel
+    [-0.425, -0.185, 0.043]  // trailing wheel under the cab
+  ];
+  var ANCHORS = {
+    chimneyTop: [0.235, 0.224],
+    headlamp: [0.366, 0.136],
+    cabWindow: [-0.385, 0.068],
+    wheels: WHEELS,
+    stackBase: [0.235, 0.124],
+    roofTop: [-0.385, 0.196],
+    boilerCenter: [0.0, 0.030],
+    smokebox: [0.330, 0.030],
+    cowcatcherTip: [0.485, -0.212],
+    front: [0.492, -0.05],
+    rear: [-0.492, -0.02]
+  };
+
+  // ---------- deterministic RNG / allocation ----------
+  function hashSeed(seed) {
+    if (typeof seed === 'number' && isFinite(seed)) { var n = seed >>> 0; return n === 0 ? 0x9e3779b9 : n; }
+    var s = String(seed), h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) || 0x9e3779b9;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function allocate(total, weights) {
+    var n = weights.length, sum = 0, i;
+    for (i = 0; i < n; i++) sum += weights[i];
+    var raw = new Array(n), base = new Array(n), rem = total;
+    for (i = 0; i < n; i++) { raw[i] = total * weights[i] / sum; base[i] = Math.floor(raw[i]); rem -= base[i]; }
+    var order = []; for (i = 0; i < n; i++) order.push(i);
+    order.sort(function (a, b) { return ((raw[b] - Math.floor(raw[b])) - (raw[a] - Math.floor(raw[a]))) || (a - b); });
+    for (i = 0; i < rem; i++) base[order[i % n]] += 1;
+    return base;
+  }
+
+  // ---------- floating star-dust clusters (tone 6, world space, kept inside the design box) ----------
+  var STAR_CLUSTERS = [
+    { cx: 0.238, cy: 0.212, rx: 0.034, ry: 0.012, w: 8 },   // chimney plume
+    { cx: 0.300, cy: 0.190, rx: 0.040, ry: 0.022, w: 4 },   // chimney side wisps
+    { cx: 0.405, cy: 0.140, rx: 0.055, ry: 0.022, w: 7 },   // headlamp beam
+    { cx: -0.330, cy: 0.198, rx: 0.120, ry: 0.016, w: 5 },  // roof line
+    { cx: -0.100, cy: 0.200, rx: 0.050, ry: 0.010, w: 3 },  // above steam dome
+    { cx: 0.090, cy: 0.186, rx: 0.070, ry: 0.016, w: 4 },   // above bell / sand dome
+    { cx: -0.150, cy: -0.205, rx: 0.160, ry: 0.020, w: 4 }, // under drivers
+    { cx: 0.320, cy: -0.205, rx: 0.060, ry: 0.016, w: 2 },  // near pilot wheel
+    { cx: 0.452, cy: -0.160, rx: 0.026, ry: 0.045, w: 3 },  // cowcatcher tip sparkles
+    { cx: -0.470, cy: 0.040, rx: 0.016, ry: 0.085, w: 3 }   // rear drift
+  ];
+
+  /* ========================================================================
+   * Vector illustration (drawn into per-tone masks)
+   * ====================================================================== */
+  function paintTrain(ink) {
+    var PI = Math.PI;
+
+    // ---- path helpers (all in world coordinates) ----
+    function pathPoly(c, pts) {
+      c.beginPath();
+      c.moveTo(pts[0][0], pts[0][1]);
+      for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+      c.closePath();
+    }
+    function fillPoly(c, pts) { pathPoly(c, pts); c.fill(); }
+    function strokePoly(c, pts, w) { pathPoly(c, pts); c.lineWidth = w; c.stroke(); }
+    function line(c, x1, y1, x2, y2, w) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = w; c.stroke(); }
+    function circ(c, cx, cy, r) { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill(); }
+    function ring(c, cx, cy, r, w) { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.lineWidth = w; c.stroke(); }
+    function ell(c, cx, cy, rx, ry) { c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.fill(); }
+    function ellRing(c, cx, cy, rx, ry, w) { c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.lineWidth = w; c.stroke(); }
+    function rrectPath(c, x, y, w, h, r) {
+      r = Math.min(r, w * 0.5, h * 0.5);
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+    function rrect(c, x, y, w, h, r) { rrectPath(c, x, y, w, h, r); c.fill(); }
+    function starPath(c, cx, cy, R, r, n, rot) {
+      c.beginPath();
+      for (var i = 0; i < n * 2; i++) {
+        var a = rot + i * PI / n;
+        var rad = (i % 2 === 0) ? R : r;
+        var px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath();
+    }
+    function arcBand(c, cx, cy, r0, r1, a0, a1) {
+      c.beginPath();
+      c.arc(cx, cy, r1, a0, a1, false);
+      c.arc(cx, cy, r0, a1, a0, true);
+      c.closePath(); c.fill();
+    }
+    // Classic spoked driving wheel: dark-gold disc, gold rim / spokes / counterweight / hub.
+    function wheel(cx, cy, r, rot) {
+      var k = r / 0.081;
+      ink(7, function (c) { circ(c, cx, cy, r); });
+      ink(7, function (c) {
+        // slightly darker inner dish edge (drawn as a ring; same tone as disc so only adds weight at edges)
+        ring(c, cx, cy, r * 0.93, 0.008 * k);
+      });
+      ink(1, function (c) {
+        ring(c, cx, cy, r - 0.008, 0.014 * k);        // bright tyre / rim
+        ring(c, cx, cy, r * 0.50, 0.0045 * k);        // inner rim line
+        var nSp = 8;
+        for (var i = 0; i < nSp; i++) {
+          var a = rot + i * (TAU / nSp);
+          line(c, cx + Math.cos(a) * r * 0.22, cy + Math.sin(a) * r * 0.22, cx + Math.cos(a) * r * 0.84, cy + Math.sin(a) * r * 0.84, 0.0068 * k);
+        }
+        arcBand(c, cx, cy, r * 0.58, r * 0.86, 34 * DEG, 132 * DEG); // counterweight crescent (opposite crank pins)
+        circ(c, cx, cy, 0.021 * k);                   // hub
+      });
+      ink(6, function (c) { circ(c, cx, cy, 0.0062 * k); });
+    }
+
+    // =====================================================================
+    // 1. Underframe / valance / buffers (tone 7 with gold trim)
+    // =====================================================================
+    ink(7, function (c) {
+      rrect(c, -0.487, -0.113, 0.198, 0.017, 0.004);  // cab valance
+      line(c, -0.340, -0.092, 0.290, -0.092, 0.014);  // thin chassis rail behind gaps
+      rrect(c, 0.338, -0.148, 0.018, 0.106, 0.004);   // buffer beam block
+    });
+    ink(1, function (c) {
+      line(c, -0.484, -0.100, -0.296, -0.100, 0.0045); // cab valance gold line
+      rrect(c, 0.338, -0.148, 0.018, 0.106, 0.004);    // buffer beam face
+      rrect(c, -0.493, -0.140, 0.026, 0.010, 0.003);   // rear step
+      line(c, -0.480, -0.130, -0.474, -0.112, 0.005);
+    });
+
+    // =====================================================================
+    // 2. Cab (ivory body, tall arched roof, arched amber window, wreath + star)
+    // =====================================================================
+    ink(0, function (c) {
+      rrect(c, -0.485, -0.105, 0.193, 0.243, 0.010);   // cab wall: y -0.105 .. 0.138
+      // arched roof (crescent; apex y ~ 0.196)
+      c.beginPath();
+      c.moveTo(-0.497, 0.138);
+      c.quadraticCurveTo(-0.3875, 0.254, -0.278, 0.138);
+      c.lineTo(-0.278, 0.118);
+      c.quadraticCurveTo(-0.3875, 0.226, -0.497, 0.118);
+      c.closePath(); c.fill();
+    });
+    ink(1, function (c) {
+      // roof rim arc + finials
+      c.beginPath();
+      c.moveTo(-0.497, 0.138);
+      c.quadraticCurveTo(-0.3875, 0.254, -0.278, 0.138);
+      c.lineWidth = 0.009; c.stroke();
+      circ(c, -0.497, 0.140, 0.0085);
+      circ(c, -0.278, 0.140, 0.0085);
+      // cab corner + bottom trims
+      line(c, -0.481, -0.098, -0.481, 0.128, 0.0055);
+      line(c, -0.295, -0.098, -0.295, 0.128, 0.0055);
+      line(c, -0.481, -0.101, -0.295, -0.101, 0.0055);
+      // cab/boiler seam (strong vertical gold strip)
+      rrect(c, -0.300, -0.062, 0.014, 0.198, 0.004);
+      // window frame (arched)
+      c.beginPath();
+      c.moveTo(-0.431, 0.018);
+      c.lineTo(-0.431, 0.068);
+      c.arc(-0.385, 0.068, 0.046, PI, 0, true);
+      c.lineTo(-0.339, 0.018);
+      c.closePath();
+      c.lineWidth = 0.009; c.stroke();
+      rrect(c, -0.438, 0.010, 0.106, 0.010, 0.004);   // window sill
+      rrect(c, -0.438, -0.100, 0.106, 0.016, 0.005);  // plaque bar
+    });
+    ink(4, function (c) {
+      line(c, -0.490, 0.128, -0.286, 0.128, 0.0055); // rose ribbon under the eave
+      circ(c, -0.479, 0.153, 0.0095); circ(c, -0.300, 0.153, 0.0095); // roof marker lamps
+    });
+    ink(2, function (c) {
+      c.beginPath();
+      c.moveTo(-0.426, 0.022);
+      c.lineTo(-0.426, 0.068);
+      c.arc(-0.385, 0.068, 0.041, PI, 0, true);
+      c.lineTo(-0.344, 0.022);
+      c.closePath(); c.fill();
+      circ(c, -0.308, 0.070, 0.0105); // small warm porthole
+    });
+    ink(1, function (c) { ring(c, -0.308, 0.070, 0.0125, 0.0045); });
+    ink(6, function (c) {
+      circ(c, -0.405, 0.080, 0.0038); circ(c, -0.372, 0.060, 0.0028); circ(c, -0.394, 0.040, 0.0024);
+      circ(c, -0.308, 0.070, 0.0038);
+      circ(c, -0.479, 0.153, 0.0034); circ(c, -0.300, 0.153, 0.0034);
+    });
+    // wreath (emerald) + gold star + rose bow
+    var WX = -0.385, WY = -0.020;
+    ink(3, function (c) {
+      ring(c, WX, WY, 0.029, 0.010);
+      for (var i = 0; i < 9; i++) {
+        var a = i * (TAU / 9) + 0.2;
+        circ(c, WX + Math.cos(a) * 0.029, WY + Math.sin(a) * 0.029, 0.0075);
+      }
+    });
+    ink(4, function (c) {
+      c.beginPath(); c.ellipse(WX - 0.013, WY - 0.040, 0.014, 0.0075, 0.5, 0, TAU); c.fill();
+      c.beginPath(); c.ellipse(WX + 0.013, WY - 0.040, 0.014, 0.0075, -0.5, 0, TAU); c.fill();
+      circ(c, WX, WY - 0.037, 0.0062);
+      line(c, WX - 0.004, WY - 0.041, WX - 0.016, WY - 0.060, 0.0062);
+      line(c, WX + 0.004, WY - 0.041, WX + 0.016, WY - 0.060, 0.0062);
+    });
+    ink(1, function (c) { starPath(c, WX, WY, 0.0205, 0.0088, 5, PI / 2); c.fill(); });
+    ink(6, function (c) {
+      circ(c, WX, WY, 0.0045);
+      var dots = [-0.421, -0.405, -0.389, -0.373, -0.357]; // NOEL-ish plaque glints
+      for (var i = 0; i < dots.length; i++) circ(c, dots[i], -0.092, 0.0029);
+    });
+
+    // =====================================================================
+    // 3. Boiler + smokebox + bands + handrail (boiler top y = 0.118, below cab eave)
+    // =====================================================================
+    ink(0, function (c) {
+      rrect(c, -0.292, -0.058, 0.527, 0.176, 0.020);   // boiler barrel: y -0.058 .. 0.118
+      c.beginPath(); c.arc(0.235, 0.030, 0.088, -PI / 2, PI / 2, false); c.lineTo(0.235, 0.030); c.closePath(); c.fill();
+      rrect(c, 0.235, -0.064, 0.090, 0.188, 0.020);    // smokebox: y -0.064 .. 0.124
+      ell(c, 0.325, 0.030, 0.014, 0.094);              // rounded front face
+    });
+    ink(7, function (c) {
+      rrect(c, -0.292, -0.058, 0.535, 0.018, 0.008);   // boiler underside shade
+      rrect(c, 0.235, -0.064, 0.094, 0.016, 0.008);    // smokebox underside shade
+    });
+    function band(c, x, yb, yt, w) {
+      c.beginPath();
+      c.moveTo(x - w * 0.5, yb);
+      c.quadraticCurveTo(x - w * 1.0, (yb + yt) / 2, x - w * 0.5, yt);
+      c.lineTo(x + w * 0.5, yt);
+      c.quadraticCurveTo(x + w * 1.0, (yb + yt) / 2, x + w * 0.5, yb);
+      c.closePath(); c.fill();
+    }
+    ink(1, function (c) {
+      var xs = [-0.255, -0.170, 0.000, 0.155];
+      for (var i = 0; i < xs.length; i++) band(c, xs[i], -0.059, 0.120, 0.013);
+      band(c, 0.235, -0.065, 0.126, 0.015); // boiler / smokebox seam
+      line(c, -0.242, 0.084, 0.292, 0.084, 0.0055); // handrail
+      var posts = [-0.205, -0.105, 0.000, 0.100, 0.200, 0.278];
+      for (i = 0; i < posts.length; i++) line(c, posts[i], 0.084, posts[i], 0.108, 0.0032);
+      line(c, -0.270, 0.112, 0.225, 0.112, 0.0050); // crown highlight
+    });
+    ink(3, function (c) { band(c, -0.085, -0.059, 0.120, 0.013); }); // emerald ribbon band
+    ink(4, function (c) { band(c, 0.078, -0.059, 0.120, 0.013); });  // rose ribbon band
+    ink(1, function (c) {
+      var rvx = [-0.255, -0.170, 0.000, 0.155, 0.235];
+      for (var i = 0; i < rvx.length; i++) { circ(c, rvx[i], 0.108, 0.0034); circ(c, rvx[i], -0.048, 0.0034); }
+      ellRing(c, 0.327, 0.030, 0.014, 0.094, 0.007);
+      ellRing(c, 0.329, 0.030, 0.008, 0.056, 0.0045);
+      circ(c, 0.332, 0.030, 0.0115);
+    });
+    ink(7, function (c) { ell(c, 0.330, 0.030, 0.0105, 0.082); });
+    ink(6, function (c) { circ(c, 0.333, 0.030, 0.0048); });
+    ink(5, function (c) { circ(c, 0.235, 0.104, 0.0038); circ(c, 0.235, -0.044, 0.0038); });
+
+    // =====================================================================
+    // 4. Domes, bell, whistle, tall chimney, low headlamp
+    // =====================================================================
+    // steam dome (x = -0.100, top y ~ 0.192)
+    ink(0, function (c) {
+      rrect(c, -0.138, 0.116, 0.076, 0.024, 0.004);
+      ell(c, -0.100, 0.142, 0.038, 0.050);
+    });
+    ink(1, function (c) {
+      rrect(c, -0.143, 0.118, 0.086, 0.010, 0.004);
+      c.beginPath(); c.moveTo(-0.133, 0.160); c.quadraticCurveTo(-0.100, 0.204, -0.067, 0.160); c.lineWidth = 0.0045; c.stroke();
+      circ(c, -0.100, 0.192, 0.0058);
+    });
+    ink(6, function (c) { circ(c, -0.100, 0.192, 0.0028); });
+    ink(5, function (c) { fillPoly(c, [[-0.100, 0.180], [-0.108, 0.168], [-0.100, 0.156], [-0.092, 0.168]]); });
+    ink(6, function (c) { circ(c, -0.100, 0.168, 0.0026); });
+
+    // sand dome (x = 0.005, top y ~ 0.176)
+    ink(0, function (c) {
+      rrect(c, -0.024, 0.116, 0.058, 0.022, 0.004);
+      ell(c, 0.005, 0.140, 0.028, 0.036);
+    });
+    ink(1, function (c) {
+      rrect(c, -0.029, 0.118, 0.068, 0.009, 0.003);
+      c.beginPath(); c.moveTo(-0.020, 0.156); c.quadraticCurveTo(0.005, 0.186, 0.030, 0.156); c.lineWidth = 0.004; c.stroke();
+      circ(c, 0.005, 0.175, 0.0050);
+    });
+    ink(6, function (c) { circ(c, 0.005, 0.175, 0.0024); });
+
+    // whistle near the cab (x = -0.205)
+    ink(1, function (c) {
+      rrect(c, -0.214, 0.116, 0.020, 0.010, 0.003);
+      rrect(c, -0.211, 0.124, 0.0065, 0.030, 0.003);
+      rrect(c, -0.2025, 0.124, 0.0065, 0.038, 0.003);
+      rrect(c, -0.214, 0.156, 0.0085, 0.007, 0.002);
+      rrect(c, -0.2035, 0.164, 0.009, 0.007, 0.002);
+    });
+    ink(6, function (c) { circ(c, -0.210, 0.166, 0.0026); circ(c, -0.199, 0.173, 0.0026); });
+    ink(5, function (c) { circ(c, -0.205, 0.132, 0.0028); });
+
+    // bell (x = 0.100, top y ~ 0.176)
+    ink(1, function (c) {
+      rrect(c, 0.094, 0.116, 0.0045, 0.026, 0.002);
+      rrect(c, 0.1015, 0.116, 0.0045, 0.026, 0.002);
+      c.beginPath();
+      c.moveTo(0.100, 0.172);
+      c.quadraticCurveTo(0.112, 0.172, 0.114, 0.158);
+      c.lineTo(0.117, 0.150); c.lineTo(0.083, 0.150); c.lineTo(0.086, 0.158);
+      c.quadraticCurveTo(0.088, 0.172, 0.100, 0.172);
+      c.closePath(); c.fill();
+      circ(c, 0.100, 0.175, 0.0045);
+    });
+    ink(7, function (c) { rrect(c, 0.084, 0.147, 0.032, 0.0055, 0.002); });
+    ink(6, function (c) { circ(c, 0.097, 0.164, 0.0030); });
+
+    // tall chimney (x = 0.235, base y 0.118, top rim y ~ 0.212, cap top 0.221)
+    ink(0, function (c) {
+      fillPoly(c, [
+        [0.191, 0.124], [0.208, 0.150], [0.209, 0.190], [0.188, 0.210],
+        [0.282, 0.210], [0.261, 0.190], [0.262, 0.150], [0.279, 0.124]
+      ]);
+      rrect(c, 0.195, 0.116, 0.080, 0.014, 0.004);
+    });
+    ink(1, function (c) {
+      rrect(c, 0.186, 0.118, 0.098, 0.012, 0.004);  // base flange
+      strokePoly(c, [[0.192, 0.130], [0.208, 0.150], [0.209, 0.190], [0.188, 0.210]], 0.0045);
+      strokePoly(c, [[0.278, 0.130], [0.262, 0.150], [0.261, 0.190], [0.282, 0.210]], 0.0045);
+      rrect(c, 0.208, 0.156, 0.054, 0.009, 0.003);  // stack band
+      ell(c, 0.235, 0.211, 0.050, 0.009);           // top rim
+    });
+    ink(4, function (c) { rrect(c, 0.208, 0.176, 0.054, 0.009, 0.003); }); // rose ribbon on the stack
+    ink(7, function (c) { ell(c, 0.235, 0.213, 0.034, 0.0055); });         // dark flue opening
+    ink(6, function (c) {
+      circ(c, 0.199, 0.214, 0.0030); circ(c, 0.269, 0.213, 0.0028); circ(c, 0.235, 0.2205, 0.0032);
+    });
+
+    // headlamp (centre 0.337, 0.136; sits on the smokebox front, clearly below the chimney)
+    ink(1, function (c) {
+      line(c, 0.318, 0.122, 0.328, 0.128, 0.007);
+      rrect(c, 0.312, 0.120, 0.032, 0.008, 0.003);
+      circ(c, 0.337, 0.164, 0.0050);
+    });
+    ink(7, function (c) { circ(c, 0.337, 0.136, 0.0255); });
+    ink(1, function (c) { ring(c, 0.337, 0.136, 0.0245, 0.0075); });
+    ink(2, function (c) { circ(c, 0.343, 0.136, 0.0172); });
+    ink(6, function (c) {
+      circ(c, 0.345, 0.136, 0.0088);
+      circ(c, 0.343, 0.150, 0.0026); circ(c, 0.351, 0.130, 0.0022);
+    });
+    ink(5, function (c) { circ(c, 0.332, 0.153, 0.0025); circ(c, 0.326, 0.126, 0.0023); });
+
+    // =====================================================================
+    // 5. Running board + steps
+    // =====================================================================
+    ink(0, function (c) { rrect(c, -0.300, -0.070, 0.652, 0.016, 0.005); });
+    ink(1, function (c) {
+      line(c, -0.300, -0.054, 0.352, -0.054, 0.0052);
+      line(c, -0.300, -0.070, 0.352, -0.070, 0.0042);
+      var bx = [-0.280, -0.150, -0.020, 0.110, 0.240, 0.330];
+      for (var i = 0; i < bx.length; i++) line(c, bx[i], -0.070, bx[i], -0.083, 0.0038);
+      rrect(c, 0.322, -0.090, 0.030, 0.007, 0.002);
+    });
+
+    // =====================================================================
+    // 6. Wheels, rods, cylinder & open-grille cowcatcher
+    // =====================================================================
+    wheel(-0.255, -0.146, 0.081, 0.35);
+    wheel(-0.060, -0.146, 0.081, 0.22);
+    wheel(0.135, -0.146, 0.081, 0.10);
+    wheel(0.365, -0.186, 0.042, 0.45);
+    wheel(-0.425, -0.185, 0.043, 0.55);
+
+    // coupling rod + pins (crank pins lower-left of each driver)
+    var P1 = [-0.273, -0.178], P2 = [-0.078, -0.178], P3 = [0.117, -0.178];
+    ink(7, function (c) {
+      line(c, P1[0], P1[1], P3[0], P3[1], 0.018);
+      circ(c, P1[0], P1[1], 0.0145); circ(c, P2[0], P2[1], 0.0145); circ(c, P3[0], P3[1], 0.0145);
+    });
+    ink(1, function (c) {
+      line(c, P1[0], P1[1], P3[0], P3[1], 0.011);
+      circ(c, P1[0], P1[1], 0.0105); circ(c, P2[0], P2[1], 0.0105); circ(c, P3[0], P3[1], 0.0105);
+    });
+    ink(6, function (c) {
+      circ(c, P1[0], P1[1], 0.0038); circ(c, P2[0], P2[1], 0.0038); circ(c, P3[0], P3[1], 0.0038);
+    });
+
+    // cylinder, crosshead, main rod
+    var CH = [0.222, -0.112];
+    ink(7, function (c) {
+      rrect(c, 0.262, -0.132, 0.074, 0.060, 0.010);
+      rrect(c, 0.200, -0.126, 0.044, 0.028, 0.005);
+      line(c, CH[0], CH[1], P2[0], P2[1], 0.016);
+    });
+    ink(1, function (c) {
+      rrect(c, 0.262, -0.132, 0.074, 0.060, 0.010);
+      rrect(c, 0.267, -0.126, 0.064, 0.048, 0.007);
+      line(c, 0.268, -0.129, 0.268, -0.075, 0.006);
+      line(c, 0.330, -0.129, 0.330, -0.075, 0.006);
+      rrect(c, 0.204, -0.122, 0.036, 0.020, 0.004);
+      line(c, 0.240, -0.112, 0.272, -0.112, 0.0065);
+      line(c, CH[0], CH[1], P2[0], P2[1], 0.0088);
+    });
+    ink(7, function (c) { rrect(c, 0.272, -0.123, 0.054, 0.042, 0.006); });
+    ink(1, function (c) {
+      line(c, 0.196, -0.092, 0.078, -0.128, 0.0045);
+      line(c, 0.078, -0.128, 0.030, -0.146, 0.0045);
+      circ(c, 0.078, -0.128, 0.0062);
+      rrect(c, 0.320, -0.142, 0.012, 0.024, 0.003);
+    });
+    ink(6, function (c) { circ(c, CH[0], CH[1], 0.0038); circ(c, 0.300, -0.110, 0.0032); });
+
+    // open-grille cowcatcher (pilot): gold rails + fan slats over a dark under-stroke; no solid fill
+    var PILOT = [[0.350, -0.086], [0.487, -0.198], [0.487, -0.226], [0.418, -0.226], [0.350, -0.142]];
+    ink(7, function (c) {
+      strokePoly(c, PILOT, 0.015);
+      line(c, 0.378, -0.110, 0.426, -0.224, 0.011);
+      line(c, 0.404, -0.130, 0.440, -0.224, 0.011);
+      line(c, 0.431, -0.151, 0.454, -0.224, 0.011);
+      line(c, 0.457, -0.172, 0.468, -0.224, 0.011);
+      line(c, 0.484, -0.193, 0.482, -0.222, 0.011);
+    });
+    ink(1, function (c) {
+      strokePoly(c, PILOT, 0.0062);
+      line(c, 0.378, -0.110, 0.426, -0.224, 0.0060);
+      line(c, 0.404, -0.130, 0.440, -0.224, 0.0060);
+      line(c, 0.431, -0.151, 0.454, -0.224, 0.0060);
+      line(c, 0.457, -0.172, 0.468, -0.224, 0.0060);
+      line(c, 0.484, -0.193, 0.482, -0.222, 0.0060);
+      line(c, 0.350, -0.086, 0.487, -0.198, 0.0078); // top rail
+      line(c, 0.418, -0.226, 0.487, -0.226, 0.0070); // bottom rail
+    });
+    // buffer-beam rose marker lamp + front coupling
+    ink(1, function (c) { circ(c, 0.347, -0.060, 0.0135); rrect(c, 0.354, -0.116, 0.014, 0.008, 0.002); });
+    ink(4, function (c) { circ(c, 0.347, -0.060, 0.0105); });
+    ink(6, function (c) { circ(c, 0.347, -0.060, 0.0044); });
+
+    // rear buffer beam + marker lamp
+    ink(1, function (c) { rrect(c, -0.496, -0.092, 0.014, 0.058, 0.004); circ(c, -0.487, -0.050, 0.0115); });
+    ink(4, function (c) { circ(c, -0.487, -0.050, 0.0088); });
+    ink(6, function (c) { circ(c, -0.487, -0.050, 0.0038); });
+  }
+
+  /* ========================================================================
+   * buildTrainPoints({ count, seed })
+   * ====================================================================== */
+  var cache = { key: '', value: null };
+
+  function buildTrainPoints(opts) {
+    opts = opts || {};
+    var countIn = opts.count === undefined || opts.count === null ? DEFAULT_COUNT : Number(opts.count);
+    if (!isFinite(countIn)) countIn = DEFAULT_COUNT;
+    var count = Math.round(clamp(countIn, 200, 40000));
+    var seedOpt = (opts.seed === undefined || opts.seed === null) ? DEFAULT_SEED : opts.seed;
+    var seedBase = hashSeed(seedOpt);
+    var cacheKey = count + '|' + seedBase;
+    if (cache.value && cache.key === cacheKey) return cache.value;
+
+    if (typeof document === 'undefined' || !document.createElement) {
+      throw new Error('StarTrainLayout.buildTrainPoints needs a browser Canvas2D environment (document.createElement("canvas")).');
+    }
+
+    var rng = mulberry32(hashSeed(String(seedBase) + '|points'));
+    var MW = 1000, MH = 500, SCALE = 1000;
+
+    // ---- 1. per-tone masks ----
+    var masks = [], mctx = [];
+    for (var t = 0; t < 8; t++) {
+      var cv = document.createElement('canvas');
+      cv.width = MW; cv.height = MH;
+      var c = cv.getContext('2d', { willReadFrequently: true });
+      c.setTransform(SCALE, 0, 0, -SCALE, 500, 250); // world -> px: px = 1000x + 500, py = 250 - 1000y
+      c.fillStyle = '#ffffff';
+      c.strokeStyle = '#ffffff';
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      masks.push(cv); mctx.push(c);
+    }
+    function ink(tone, fn) {
+      var c = mctx[tone];
+      c.save(); fn(c); c.restore();
+    }
+    paintTrain(ink);
+
+    // ---- 2. alpha maps, priority resolution, per-tone edge-weighted CDFs ----
+    var alpha = new Array(8);
+    for (t = 0; t < 8; t++) {
+      var data = mctx[t].getImageData(0, 0, MW, MH).data;
+      var a = new Float32Array(MW * MH);
+      for (var p = 0, n4 = MW * MH; p < n4; p++) a[p] = data[p * 4 + 3] / 255;
+      alpha[t] = a;
+    }
+    var PRIORITY = [6, 2, 4, 3, 5, 1, 7, 0];
+    var chosen = new Int8Array(MW * MH);
+    for (var yy = 0; yy < MH; yy++) {
+      for (var xx = 0; xx < MW; xx++) {
+        var idx = yy * MW + xx, ch = -1;
+        for (var pi = 0; pi < PRIORITY.length; pi++) {
+          if (alpha[PRIORITY[pi]][idx] >= 0.32) { ch = PRIORITY[pi]; break; }
+        }
+        chosen[idx] = ch;
+      }
+    }
+    var toneTables = [];
+    for (t = 0; t < 8; t++) {
+      var at = alpha[t];
+      var xs = [], ys = [], cum = [];
+      var total = 0;
+      for (yy = 1; yy < MH - 1; yy++) {
+        for (xx = 1; xx < MW - 1; xx++) {
+          idx = yy * MW + xx;
+          if (chosen[idx] !== t) continue;
+          var a0 = at[idx];
+          if (a0 < 0.28) continue;
+          var gx = (at[idx + 1] - at[idx - 1]) * 0.5;
+          var gy = (at[idx + MW] - at[idx - MW]) * 0.5;
+          var grad = Math.sqrt(gx * gx + gy * gy);
+          var edge = Math.min(1, grad * 1.9);
+          var w = a0 * (t === 0 ? (0.74 + 1.85 * edge) : (t === 7 ? (0.74 + 2.00 * edge) : (1.0 + 1.40 * edge)));
+          total += w;
+          xs.push(xx); ys.push(yy); cum.push(total);
+        }
+      }
+      toneTables.push({ xs: xs, ys: ys, cum: cum, total: total });
+    }
+    // sub-pixel jitter: a bit wider at high counts so repeated draws of the same pixel spread out
+    var jit = 0.62 + 0.34 * Math.min(2, count / 8000);
+    function sampleTone(t, n) {
+      var tab = toneTables[t];
+      var out = [];
+      if (!tab.total || n <= 0) return out;
+      var cum = tab.cum, xs = tab.xs, ys = tab.ys, len = cum.length;
+      for (var i = 0; i < n; i++) {
+        var r = rng() * tab.total;
+        var lo = 0, hi = len - 1;
+        while (lo < hi) { var mid = (lo + hi) >> 1; if (cum[mid] < r) lo = mid + 1; else hi = mid; }
+        var px = xs[lo] + 0.5 + (rng() - 0.5) * 2 * jit;
+        var py = ys[lo] + 0.5 + (rng() - 0.5) * 2 * jit;
+        out.push([clamp(px / SCALE - 0.5, -0.4985, 0.4985), clamp(0.25 - py / SCALE, -0.2295, 0.2295), t]);
+      }
+      return out;
+    }
+
+    // ---- 3. tone counts + floating star dust (tone 6) ----
+    var counts = allocate(count, TONE_SHARES);
+    var floatTarget = Math.min(Math.max(0, counts[6] - 10), Math.min(64, Math.max(3, Math.round(count * 0.0143))));
+    var inMask6 = counts[6] - floatTarget;
+    var pts = [];
+    for (t = 0; t < 8; t++) {
+      var nT = t === 6 ? inMask6 : counts[t];
+      var sampled = sampleTone(t, nT);
+      for (var si = 0; si < sampled.length; si++) pts.push(sampled[si]);
+    }
+    if (floatTarget > 0) {
+      var clWeights = STAR_CLUSTERS.map(function (s) { return s.w; });
+      var clCounts = allocate(floatTarget, clWeights);
+      for (var ci = 0; ci < STAR_CLUSTERS.length; ci++) {
+        var s = STAR_CLUSTERS[ci];
+        for (var j = 0; j < clCounts[ci]; j++) {
+          var fx = s.cx + (rng() - 0.5) * 2 * s.rx;
+          var fy = s.cy + (rng() - 0.5) * 2 * s.ry;
+          pts.push([clamp(fx, -0.4985, 0.4985), clamp(fy, -0.2295, 0.2295), 6]);
+        }
+      }
+    }
+
+    // ---- 4. deterministic shuffle ----
+    for (var i2 = pts.length - 1; i2 > 0; i2--) {
+      var j2 = Math.floor(rng() * (i2 + 1));
+      var tmp = pts[i2]; pts[i2] = pts[j2]; pts[j2] = tmp;
+    }
+    if (pts.length > count) pts.length = count;
+    while (pts.length < count) {
+      var ang = rng() * TAU, rad = rng() * 0.05;
+      pts.push([clamp(Math.cos(ang) * rad, -0.49, 0.49), clamp(Math.sin(ang) * rad * 0.6, -0.22, 0.22), 6]);
+    }
+
+    var points = new Float32Array(count * 3);
+    var minX = 9, maxX = -9, minY = 9, maxY = -9;
+    var toneCounts = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (var k = 0; k < count; k++) {
+      var p3 = pts[k];
+      points[k * 3] = p3[0]; points[k * 3 + 1] = p3[1]; points[k * 3 + 2] = p3[2];
+      if (p3[0] < minX) minX = p3[0]; if (p3[0] > maxX) maxX = p3[0];
+      if (p3[1] < minY) minY = p3[1]; if (p3[1] > maxY) maxY = p3[1];
+      toneCounts[p3[2]]++;
+    }
+    var tones = {};
+    for (t = 0; t < 8; t++) tones[String(t)] = toneCounts[t];
+
+    var result = {
+      points: points,
+      count: count,
+      meta: {
+        count: count,
+        seed: seedOpt,
+        design: DESIGN,
+        bbox: { minX: minX, maxX: maxX, minY: minY, maxY: maxY, width: maxX - minX, height: maxY - minY },
+        anchors: ANCHORS,
+        tones: tones,
+        toneNames: TONE_NAMES,
+        toneColors: TONE_COLORS,
+        toneShares: TONE_SHARES,
+        sparkles: floatTarget,
+        method: 'Canvas2D per-tone vector masks -> edge-weighted inverse-CDF sampling (with replacement) + floating star dust'
+      }
+    };
+    cache.key = cacheKey; cache.value = result;
+    return result;
+  }
+
+  return {
+    buildTrainPoints: buildTrainPoints,
+    ANCHORS: ANCHORS,
+    TONE_NAMES: TONE_NAMES,
+    TONE_COLORS: TONE_COLORS,
+    TONE_SHARES: TONE_SHARES,
+    DESIGN: DESIGN,
+    DEFAULT_COUNT: DEFAULT_COUNT,
+    DEFAULT_SEED: DEFAULT_SEED
+  };
+});
+</script>
   <script>/* ============================================================
    StarRenderer — WebGL2 additive particle scene + HDR bloom
    - Background nebula / aurora / procedural stars
@@ -3589,20 +3857,22 @@ void main() {
   const PARTICLE_VS = `#version 300 es
 precision highp float;
 
-layout(location = 0) in vec3 aTarget;
-layout(location = 1) in vec2 aStart;
-layout(location = 2) in vec3 aColor;
-layout(location = 3) in float aSize;
-layout(location = 4) in float aDelay;
-layout(location = 5) in float aDur;
-layout(location = 6) in float aPhase;
+layout(location = 0) in vec2 aStart;
+layout(location = 1) in vec2 aTrain;
+layout(location = 2) in vec3 aTreeTarget;
+layout(location = 3) in vec3 aTreeColor;
+layout(location = 4) in float aSize;
+layout(location = 5) in float aPhase;
+layout(location = 6) in float aSeed;
 layout(location = 7) in float aTwinkle;
-layout(location = 8) in float aKind;
-layout(location = 9) in float aSeed;
-layout(location = 10) in float aSwirl;
-layout(location = 11) in float aArc;
-layout(location = 12) in vec2 aText;
-layout(location = 13) in vec3 aTextColor;
+layout(location = 8) in float aArc;
+layout(location = 9) in float aKindTone;
+layout(location = 10) in float aPeel;
+layout(location = 11) in float aTrailDepth;
+layout(location = 12) in vec2 aTrail;
+layout(location = 13) in vec2 aPeelPos;
+layout(location = 14) in vec2 aText;
+layout(location = 15) in vec3 aTextColor;
 
 uniform float uTime;
 uniform float uAspect;
@@ -3616,7 +3886,6 @@ uniform float uSizeFactor;
 uniform float uPxScale;
 uniform vec2 uMouse;
 uniform float uMouseStrength;
-uniform float uBurstStart;
 uniform float uStarFormAt;
 uniform float uGhosting;
 uniform float uGhostDt;
@@ -3628,6 +3897,22 @@ uniform float uMorphBase;
 uniform float uMorphDir;
 uniform float uTextGain;
 uniform float uTextPxScale;
+uniform float uClimbStart;
+uniform float uClimbDur;
+uniform float uBurstStart;
+uniform float uBurstDur;
+uniform float uBloomStart;
+uniform float uBloomDur;
+uniform vec2 uTrainCenter;
+uniform float uTrainCos;
+uniform float uTrainSin;
+uniform float uTrainScale;
+uniform float uTrainPx;
+uniform float uTrainDim;
+uniform vec2 uApexCenter;
+uniform float uApexCos;
+uniform float uApexSin;
+uniform float uApexScale;
 
 out vec3 vColor;
 out float vAlpha;
@@ -3635,233 +3920,332 @@ out float vKind;
 out float vGhost;
 
 const float PI = 3.14159265359;
+const float PEEL_W = 0.042;
 
 float easeSmooth(float t) {
   t = clamp(t, 0.0, 1.0);
   return t * t * (3.0 - 2.0 * t);
 }
 
+float climbAt(float t) {
+  return easeSmooth(clamp((t - uClimbStart) / max(uClimbDur, 0.001), 0.0, 1.0));
+}
+float burstAt(float t) {
+  return easeSmooth(clamp((t - uBurstStart) / max(uBurstDur, 0.001), 0.0, 1.0));
+}
+float bloomAt(float t) {
+  return easeSmooth(clamp((t - uBloomStart) / max(uBloomDur, 0.001), 0.0, 1.0));
+}
 float morphAt(float time) {
   float u = clamp((time - uMorphFrom) / max(uMorphDur, 0.001), 0.0, 1.0);
   return clamp(uMorphBase + uMorphDir * easeSmooth(u), 0.0, 1.0);
 }
 
-vec3 randUnit(float s) {
-  float a = fract(s * 13.37 + 0.17) * 6.2831853;
-  float z = fract(s * 7.13 + 0.31) * 2.0 - 1.0;
-  float r = sqrt(max(0.0, 1.0 - z * z));
-  return vec3(cos(a) * r, sin(a) * r, z);
+vec2 rot2(vec2 p, float c, float s) {
+  return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+}
+vec2 trainXform(vec2 local, vec2 center, float cs, float sn, float sc) {
+  return center + rot2(local, cs, sn) * sc;
 }
 
-float burstCurve(float time) {
-  float dt = time - uBurstStart;
-  if (dt < 0.0 || dt > 2.9) return 0.0;
-  float x = dt / 2.9;
-  if (x < 0.24) {
-    float u = x / 0.24;
-    return 1.0 - pow(1.0 - u, 3.0);
-  }
-  float u = (x - 0.24) / 0.76;
-  return 1.0 - (u * u * u * (u * (u * 6.0 - 15.0) + 10.0));
-}
-
-float burstFactor(float kind) {
-  if (kind > 8.5) return 0.46;   // ambient dust
-  if (kind > 7.5) return 0.20;   // ground sparkles
-  if (kind > 6.5) return 0.86;   // halos
-  if (kind > 5.5) return 0.82;   // gifts
-  return 1.0;
+vec3 toneColor(float tone) {
+  if (tone < 0.5) return vec3(1.00, 0.82, 0.55) * 1.06;
+  if (tone < 1.5) return vec3(1.00, 0.68, 0.28) * 1.34;
+  if (tone < 2.5) return vec3(1.00, 0.56, 0.18) * 1.74;
+  if (tone < 3.5) return vec3(0.22, 0.92, 0.55) * 1.26;
+  if (tone < 4.5) return vec3(1.00, 0.34, 0.55) * 1.34;
+  if (tone < 5.5) return vec3(0.34, 0.82, 1.00) * 1.30;
+  if (tone < 6.5) return vec3(1.00, 0.95, 0.82) * 2.12;
+  if (tone < 7.5) return vec3(0.86, 0.58, 0.26) * 0.94;
+  if (tone < 8.5) return vec3(1.00, 0.80, 0.38) * 1.92;
+  return vec3(1.00, 0.95, 0.80) * 2.18;
 }
 
 float kindGain(float kind) {
-  if (kind < 0.5) return 4.85;   // needles
-  if (kind < 1.5) return 4.60;   // fairy lights
-  if (kind < 2.5) return 4.00;   // ornaments
-  if (kind < 3.5) return 2.25;   // garland
-  if (kind < 4.5) return 2.95;   // star
-  if (kind < 5.5) return 2.40;   // trunk
-  if (kind < 6.5) return 3.55;   // gifts
-  if (kind < 7.5) return 0.24;   // soft halos
-  if (kind < 8.5) return 2.55;   // ground sparkles
-  if (kind < 9.5) return 3.40;   // ambient dust
+  if (kind < 0.5) return 4.85;
+  if (kind < 1.5) return 4.60;
+  if (kind < 2.5) return 4.00;
+  if (kind < 3.5) return 2.25;
+  if (kind < 4.5) return 2.95;
+  if (kind < 5.5) return 2.40;
+  if (kind < 6.5) return 3.55;
+  if (kind < 7.5) return 0.24;
+  if (kind < 8.5) return 2.55;
+  if (kind < 9.5) return 3.40;
   return 1.0;
 }
 
-vec2 targetNdcAt(float time, vec3 basePos, float seed, float kind, out float depthOut) {
+vec2 treeNdcAt(float time, vec3 basePos, float seed, float kind, out float depthOut) {
   vec3 p = basePos;
-
-  // slow ambient drift for floating dust
   if (kind > 8.5 && kind < 9.5) {
     p.x += sin(time * 0.31 + seed * 29.0) * 0.24 + sin(time * 0.13 + seed * 7.0) * 0.16;
     p.y += sin(time * 0.27 + seed * 17.0) * 0.15 + sin(time * 0.11 + seed * 3.0) * 0.13;
     p.z += cos(time * 0.24 + seed * 23.0) * 0.17;
   }
-
-  // click / star-burst release: radial explosion, analytic in time so trails follow
-  float be = burstCurve(time);
-  if (be > 0.0001) {
-    vec3 radial = normalize(vec3(p.x, (p.y - 0.42) * 0.72, p.z) + randUnit(seed + 0.37) * 0.95);
-    // narrower viewports amplify NDC displacement; keep the release inside the frame
-    float burstScale = mix(0.72, 1.0, smoothstep(0.55, 1.1, uAspect));
-    p += radial * be * (0.72 + 2.15 * seed) * burstFactor(kind) * burstScale;
-  }
-
-  // sway around pivot
   vec3 q = p - vec3(0.0, uPivotY, 0.0);
   float cy = cos(uYaw), sy = sin(uYaw);
   q = vec3(cy * q.x + sy * q.z, q.y, -sy * q.x + cy * q.z);
   float cp = cos(uPitch), sp = sin(uPitch);
   q = vec3(q.x, cp * q.y - sp * q.z, sp * q.y + cp * q.z);
-
-  // fit around pivot, then simple camera at (0, pivotY, camZ)
   vec3 w = vec3(0.0, uPivotY, 0.0) + q * uFit;
   depthOut = max(uCamZ - w.z, 0.35);
   return vec2(w.x / (depthOut * uTanHalf * uAspect), (w.y - uPivotY) / (depthOut * uTanHalf));
 }
 
-void main() {
-  float tNow = uTime - uGhostDt;
-  float rawT = (tNow - aDelay) / max(aDur, 0.001);
+vec2 arcMix(vec2 from, vec2 to, float e, float seed, float bowAmt) {
+  vec2 d = to - from;
+  float len = max(length(d), 0.0001);
+  vec2 dir = d / len;
+  vec2 perp = vec2(-dir.y, dir.x);
+  float bow = sin(PI * e);
+  vec2 p = mix(from, to, e);
+  p += perp * ((fract(seed * 11.7) - 0.5) * 2.0) * bowAmt * bow;
+  p.y += bowAmt * 0.34 * sin(seed * 31.0 + e * 4.0) * bow;
+  return p;
+}
+
+float peelFrac(float c, float p) {
+  return clamp((c - p) / PEEL_W, 0.0, 1.0);
+}
+
+// Analytic position of one particle at a given simulation time (used for the live draw
+// and for ghost trails; ghostVis becomes > 0 only while the particle is in flight).
+vec2 calcPos(float time, out float ghostVis) {
+  float tone = floor(aKindTone / 16.0);
+  float kind = aKindTone - tone * 16.0;
+  float dSeed = fract(aSeed * 13.73 + 0.41);
+  float delay = 0.50 + dSeed * 1.35;
+  float dur = 0.80 + fract(aSeed * 5.31 + 0.17) * 0.55;
+  float rawT = (time - delay) / max(dur, 0.001);
   float e = easeSmooth(rawT);
-  float comet = (aSeed < 0.06 && aKind < 4.0) ? 1.0 : 0.0;
 
-  float depthNow;
-  vec2 targetNdc = targetNdcAt(tNow, aTarget, aSeed, aKind, depthNow);
-
-  // screen-space start point of the gathering (gently drifting while waiting)
-  vec2 sN = aStart + vec2(
-    sin(tNow * 0.42 + aSeed * 39.0),
-    cos(tNow * 0.35 + aSeed * 27.0)
-  ) * 0.016;
+  // drifting dust start
+  vec2 sN = aStart + vec2(sin(time * 0.42 + aSeed * 39.0), cos(time * 0.35 + aSeed * 27.0)) * 0.016;
   vec2 sA = vec2(sN.x * uAspect, sN.y);
-  vec2 tA = vec2(targetNdc.x * uAspect, targetNdc.y);
-  vec2 d = tA - sA;
+  vec2 trainA = trainXform(aTrain, uTrainCenter, uTrainCos, uTrainSin, uTrainScale);
+  vec2 d = trainA - sA;
   float dist = length(d);
   vec2 dirV = d / max(dist, 0.0001);
   vec2 perp = vec2(-dirV.y, dirV.x);
-  vec2 ctrl = mix(sA, tA, 0.5) + perp * aSwirl * (0.18 + 0.55 * dist);
-  ctrl.y += 0.08 * (aSeed - 0.5);
+  float sw = (fract(aSeed * 9.17 + 0.23) - 0.5) * 2.7;
+  vec2 ctrl = mix(sA, trainA, 0.5) + perp * sw * (0.18 + 0.55 * dist);
+  ctrl.y += 0.08 * (fract(aSeed * 3.7) - 0.5);
   float om = 1.0 - e;
-  vec2 pA = om * om * sA + 2.0 * om * e * ctrl + e * e * tA;
+  vec2 formPos = om * om * sA + 2.0 * om * e * ctrl + e * e * trainA;
 
-  // soft repulsion + light boost around pointer
-  float mGlow = 0.0;
-  if (uMouseStrength > 0.001 && e > 0.02) {
-    vec2 mA = vec2(uMouse.x * uAspect, uMouse.y);
-    vec2 md2 = pA - mA;
-    float md = length(md2);
-    float infl = uMouseStrength * (1.0 - smoothstep(0.0, 0.22, md)) * e;
-    pA += (md2 / max(md, 0.0001)) * infl * 0.020;
-    mGlow = infl;
+  bool peeled = aPeel < 1.5;
+  float c = climbAt(time);
+  float pe = peeled ? peelFrac(c, aPeel) : 0.0;
+  vec2 climbPos = trainA;
+  if (peeled && pe > 0.0) {
+    climbPos = arcMix(aPeelPos, aTrail, easeSmooth(pe), aSeed, 0.045);
   }
+  vec2 pos = (e < 0.999) ? formPos : climbPos;
 
-  vec2 ndc = vec2(pA.x / uAspect, pA.y);
-
-  // --- starlight writes the message: morph world tree particles into sampled glyph NDC points ---
-  float mp = morphAt(tNow);
-  float textX01 = clamp(aText.x * 0.5 + 0.5, 0.0, 1.0);
-  float mDelay = 0.14 * textX01 + 0.10 * aSeed;
-  float mRaw = clamp((mp - mDelay) / 0.76, 0.0, 1.0);
-  float me = easeSmooth(mRaw);
-  if (me > 0.0001) {
-    vec2 fromA = vec2(ndc.x * uAspect, ndc.y);
-    vec2 toA = vec2(aText.x * uAspect, aText.y);
-    vec2 dM = toA - fromA;
-    vec2 dirM = dM / max(length(dM), 0.0001);
-    vec2 perpM = vec2(-dirM.y, dirM.x);
-    float bow = sin(PI * me);
-    vec2 mPos = mix(fromA, toA, me) + perpM * (0.07 + 0.24 * aSeed) * ((aSeed - 0.5) * 2.0) * bow;
-    mPos.y += 0.07 * sin(aSeed * 31.0 + textX01 * 5.0) * bow;
-    ndc = vec2(mPos.x / uAspect, mPos.y);
-  }
-  gl_Position = vec4(ndc, 0.0, 1.0);
-
-  // --- trail / ghost logic: in-flight, bursting or morphing particles leave ghosts ---
-  float ghostMask = 1.0;
-  if (uGhosting > 0.5) {
-    float bEnv = burstCurve(tNow);
-    float inFlight = (rawT > 0.001 && rawT < 0.999) ? 1.0 : 0.0;
-    float moveFade = inFlight * smoothstep(0.0, 0.10, rawT) * (1.0 - smoothstep(0.88, 1.0, rawT));
-    float burstFade = clamp(bEnv * 1.7, 0.0, 1.0);
-    float morphFade = (me > 0.001 && me < 0.999) ? smoothstep(0.0, 0.10, me) * (1.0 - smoothstep(0.88, 1.0, me)) : 0.0;
-    float vis = max(max(moveFade, burstFade), morphFade * 1.12);
-    if (vis < 0.003) {
-      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-      gl_PointSize = 0.0;
-      vColor = vec3(0.0);
-      vAlpha = 0.0;
-      vKind = aKind;
-      vGhost = 1.0;
-      return;
+  // apex burst (core) / tiny release (trail), then the spiral trail blooms into the tree
+  float b = burstAt(time);
+  float m = bloomAt(time);
+  if (b > 0.0001 || peeled) {
+    vec2 p2;
+    if (peeled) {
+      vec2 outDir = normalize(aTrail - uApexCenter + vec2(0.0001, 0.0001));
+      p2 = aTrail + outDir * (0.03 * b * fract(aSeed * 5.7 + 0.3));
+    } else {
+      vec2 apex = trainXform(aTrain, uApexCenter, uApexCos, uApexSin, uApexScale);
+      vec2 dirB = normalize(vec2(aTrain.x * 1.35, aTrain.y * 2.1) + vec2(cos(aSeed * 31.0), sin(aSeed * 17.0)) * 0.85);
+      p2 = apex + dirB * (b * (0.06 + 0.44 * fract(aSeed * 7.7))) + vec2(0.0, -0.075 * b * b * fract(aSeed * 3.1 + 0.2));
     }
-    ghostMask = uGhostAlpha * vis * (1.0 + 1.7 * comet);
+    pos = mix(pos, p2, smoothstep(0.0, 0.28, b));
+  }
+  if (m > 0.0001) {
+    float depthDummy;
+    vec2 treeNdc = treeNdcAt(time, aTreeTarget, aSeed, kind, depthDummy);
+    vec2 treeAc = vec2(treeNdc.x * uAspect, treeNdc.y);
+    pos = arcMix(pos, treeAc, m, aSeed, 0.08 + 0.10 * fract(aSeed * 4.3));
   }
 
-  // --- size: true world diameter at target, small star-dust sparkle at start ---
-  float targetPx = aSize * uSizeFactor / max(depthNow, 0.35);
-  float startPx = clamp(targetPx * 0.50 + 0.80 * uPxScale, 1.45 * uPxScale, 3.4 * uPxScale);
-  float px = mix(startPx, targetPx, e);
-  float flight = (rawT > 0.0 && rawT < 1.0) ? sin(3.14159265 * clamp(rawT, 0.0, 1.0)) : 0.0;
+  // ghost visibility: in-flight window only
+  ghostVis = 0.0;
+  if (rawT > 0.001 && rawT < 0.999) {
+    ghostVis = max(ghostVis, smoothstep(0.0, 0.10, rawT) * (1.0 - smoothstep(0.88, 1.0, rawT)));
+  }
+  if (peeled) {
+    float cG = climbAt(time);
+    float lG = peelFrac(cG, aPeel);
+    if (lG > 0.005 && lG < 0.995) {
+      ghostVis = max(ghostVis, smoothstep(0.02, 0.18, lG) * (1.0 - smoothstep(0.82, 0.98, lG)));
+    }
+  } else {
+    float bG = burstAt(time);
+    if (bG > 0.005 && bG < 0.995) {
+      ghostVis = max(ghostVis, 0.75 * smoothstep(0.02, 0.2, bG) * (1.0 - smoothstep(0.8, 0.98, bG)));
+    }
+  }
+  if (m > 0.001 && m < 0.999) {
+    ghostVis = max(ghostVis, 1.06 * smoothstep(0.0, 0.10, m) * (1.0 - smoothstep(0.86, 0.99, m)));
+  }
+  return pos;
+}
 
-  // --- twinkle ---
-  float kind = aKind;
+void main() {
+  float tNow = uTime;
+  float tGhost = uTime - uGhostDt;
+  float tone = floor(aKindTone / 16.0);
+  float kind = aKindTone - tone * 16.0;
+  bool peeled = aPeel < 1.5;
+
+  float dSeed = fract(aSeed * 13.73 + 0.41);
+  float delay = 0.50 + dSeed * 1.35;
+  float dur = 0.80 + fract(aSeed * 5.31 + 0.17) * 0.55;
+  float rawT = (tNow - delay) / max(dur, 0.001);
+  float e = easeSmooth(rawT);
+  float c = climbAt(tNow);
+  float b = burstAt(tNow);
+  float m = bloomAt(tNow);
+  float pe = peeled ? peelFrac(c, aPeel) : 0.0;
+  float peelF = peeled ? easeSmooth(pe) : 0.0;
+
+  // ----- target tree projection (used for bloom + tree shading) -----
+  float depthNow;
+  vec2 treeNdc = treeNdcAt(tNow, aTreeTarget, aSeed, kind, depthNow);
+  vec2 treeAc = vec2(treeNdc.x * uAspect, treeNdc.y);
+  float targetPx = aSize * uSizeFactor / max(depthNow, 0.35);
+
+  // ----- tree twinkles (same character as the original tree) -----
   float osc = 0.5 + 0.5 * sin(tNow * (0.7 + 1.6 * fract(aSeed * 7.31)) + aPhase);
   float tw = 0.68 + 0.72 * aTwinkle * osc;
   float spark = pow(max(0.0, sin(tNow * (0.9 + 1.9 * fract(aSeed * 5.17)) + aPhase * 1.9)), 10.0);
   tw += aTwinkle * spark * 0.55;
-
   if (kind > 2.5 && kind < 3.5) {
-    // garland: travelling brightness wave along arc + individual twinkles
     float wave = 0.5 + 0.5 * sin(tNow * 2.0 - aArc * 12.0 + aPhase * 0.35);
     tw = 0.58 + aTwinkle * (0.30 + 0.80 * wave);
     tw += aTwinkle * spark * 0.55;
   } else if (kind > 0.5 && kind < 1.5) {
     tw += aTwinkle * spark * 0.85;
   }
-
-  // star ignition flash + ambient pulse
   float starFlash = exp(-pow((tNow - (uStarFormAt + 0.10)) / 0.40, 2.0));
   if (kind > 3.5 && kind < 4.5) {
     tw = 0.80 + aTwinkle * (0.35 + 0.65 * osc) + starFlash * (1.20 + 0.55 * aSeed);
-    px *= 1.0 + 0.22 * starFlash;
-  } else if (kind > 6.5 && kind < 7.5 && aDelay > 4.0) {
+    targetPx *= 1.0 + 0.22 * starFlash;
+  } else if (kind > 6.5 && kind < 7.5) {
     tw += starFlash * 0.90;
-    px *= 1.0 + 0.28 * starFlash;
+    targetPx *= 1.0 + 0.28 * starFlash;
+  }
+  vec3 treeCol = aTreeColor * kindGain(kind) * tw * uGain;
+
+  // ----- train / trail palette & twinkles -----
+  vec3 tc = toneColor(tone);
+  float tOsc = 0.5 + 0.5 * sin(tNow * (0.8 + 1.7 * fract(aSeed * 7.31)) + aPhase);
+  float tTw = 0.74 + 0.52 * tOsc;
+  float tSpark = pow(max(0.0, sin(tNow * (1.0 + 2.2 * fract(aSeed * 5.17)) + aPhase * 1.9)), 12.0);
+  tTw += 0.55 * tSpark * aTwinkle;
+  float depthTrail = smoothstep(-1.0, 1.0, aTrailDepth);
+  float dimTrail = 0.64 + 0.48 * depthTrail;
+  vec3 dustCol = mix(vec3(1.0, 0.86, 0.62), tc, 0.55) * 0.82;
+  vec3 trainCol = tc * (0.88 + 0.36 * fract(aSeed * 3.7)) * tTw * uTrainDim * (tone > 7.5 ? 1.12 : 1.0);
+  vec3 trailCol = tc * (1.02 + 0.45 * fract(aSeed * 4.1)) * tTw * dimTrail * (tone > 7.5 ? 1.28 : 1.0);
+  vec3 phaseCol = mix(trainCol, trailCol, peelF);
+  phaseCol = mix(dustCol, phaseCol, e);
+  phaseCol *= 1.0 + 0.55 * sin(PI * b) * (1.0 - 0.6 * peelF);
+  phaseCol *= uGain;
+
+  // ----- sizes -----
+  float trainPxBase = (1.75 + 2.10 * fract(aSeed * 7.13) + (tone > 5.5 ? 1.35 : 0.0) + ((tone > 1.5 && tone < 2.5) ? 0.55 : 0.0) + (tone > 7.5 ? 0.55 : 0.0)) * uPxScale * uTrainPx;
+  float trailPxBase = (1.65 + 2.35 * pow(fract(aSeed * 9.31), 1.25) + (tone > 5.5 ? 1.25 : 0.0) + ((tone > 1.5 && tone < 2.5) ? 0.45 : 0.0) + (tone > 7.5 ? 0.85 : 0.0)) * uPxScale * (0.66 + 0.56 * depthTrail);
+  float dustPx = (1.3 + 0.9 * fract(aSeed * 6.1)) * uPxScale;
+  float phasePx = mix(dustPx, mix(trainPxBase, trailPxBase, peelF), e);
+  phasePx *= 1.0 + 0.24 * b * (1.0 - 0.6 * peelF);
+
+  // ----- phase blends -----
+  float bloomMix = smoothstep(0.0, 0.92, m);
+  vec3 col = mix(phaseCol * (1.0 + 0.45 * sin(PI * clamp(m * 1.15, 0.0, 1.0))), treeCol, bloomMix);
+  float px = mix(phasePx, targetPx, smoothstep(0.0, 0.90, m));
+  float phaseKind = tone > 5.5 ? 4.0 : ((tone > 1.5 && tone < 2.5) ? 1.0 : 0.0);
+  float outKind = mix(phaseKind, kind, smoothstep(0.25, 0.70, m));
+
+  // ----- live position -----
+  float ghostVis;
+  vec2 pos = calcPos(tNow, ghostVis);
+
+  // gentle pointer repulsion / glow
+  if (uMouseStrength > 0.001) {
+    vec2 mA = vec2(uMouse.x * uAspect, uMouse.y);
+    vec2 md = pos - mA;
+    float mdL = length(md);
+    float infl = uMouseStrength * (1.0 - smoothstep(0.0, 0.23, mdL)) * (0.35 + 0.65 * e);
+    pos += (md / max(mdL, 0.0001)) * infl * 0.022;
+    col *= 1.0 + infl * 1.15;
   }
 
-  // in-flight comets burn a little brighter; waiting dust stays quieter
-  float starKind = (kind > 3.5 && kind < 4.5) ? 1.0 : 0.0;
-  tw *= 1.0 + mix(0.34, 0.18, starKind) * flight + comet * 0.60 * flight;
-  if (rawT <= 0.0) tw *= 0.56;
-  px *= 1.0 + mix(0.10, 0.06, starKind) * flight + comet * 0.28 * flight;
+  // ----- starlight writes the message: tree particles become sampled glyph points -----
+  float mp = morphAt(tNow);
+  float textX01 = clamp(aText.x * 0.5 + 0.5, 0.0, 1.0);
+  float mDelay = 0.14 * textX01 + 0.10 * aSeed;
+  float mRaw = clamp((mp - mDelay) / 0.76, 0.0, 1.0);
+  float me = easeSmooth(mRaw);
+  if (me > 0.0001) {
+    vec2 toA = vec2(aText.x * uAspect, aText.y);
+    vec2 dM = toA - pos;
+    vec2 dirM = dM / max(length(dM), 0.0001);
+    vec2 perpM = vec2(-dirM.y, dirM.x);
+    float bow = sin(PI * me);
+    vec2 mPos = mix(pos, toA, me) + perpM * (0.07 + 0.24 * aSeed) * ((aSeed - 0.5) * 2.0) * bow;
+    mPos.y += 0.07 * sin(aSeed * 31.0 + textX01 * 5.0) * bow;
+    pos = mPos;
+  }
 
-  // gentle landing glint when each star settles into place
-  float arrive = aDelay + aDur;
-  float settle = exp(-pow((tNow - arrive) / 0.24, 2.0));
-  tw += settle * (0.45 + 0.50 * aSeed);
-  px *= 1.0 + 0.10 * settle;
+  // ----- ghost pass: draw the analytic past position of in-flight particles -----
+  if (uGhosting > 0.5) {
+    float gv;
+    vec2 gpos = calcPos(tGhost, gv);
+    if (gv < 0.003) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      gl_PointSize = 0.0;
+      vColor = vec3(0.0);
+      vAlpha = 0.0;
+      vKind = outKind;
+      vGhost = 1.0;
+      return;
+    }
+    gl_Position = vec4(gpos.x / uAspect, gpos.y, 0.0, 1.0);
+    gl_PointSize = clamp(px * 1.04, 0.8, 360.0 * uPxScale);
+    vColor = col * 0.94;
+    vAlpha = uGhostAlpha * gv * (1.0 + 1.6 * (aSeed < 0.07 ? 1.0 : 0.0));
+    vKind = outKind;
+    vGhost = 1.0;
+    return;
+  }
 
-  float fadeIn = smoothstep(0.0, 0.55, uTime);
-  px = clamp(px, 0.8, 360.0 * uPxScale);
-  if (uGhosting > 0.5) px *= 1.02;
+  gl_Position = vec4(pos.x / uAspect, pos.y, 0.0, 1.0);
 
-  // text sprite: compact, bright, star-like; every particle becomes one glint of the sentence
+  // ----- text color / size / sprite -----
   float textOsc = 0.5 + 0.5 * sin(tNow * (0.8 + 1.5 * fract(aSeed * 9.7)) + aPhase * 1.3);
   float textSpark = pow(max(0.0, sin(tNow * (1.0 + 2.1 * fract(aSeed * 4.3)) + aPhase * 2.1)), 9.0);
   float textTw = 0.72 + 0.50 * textOsc + 0.55 * textSpark;
   float textPx = (1.35 + 2.35 * fract(aSeed * 7.13)) * uTextPxScale;
   if (aSeed > 0.955) textPx *= 1.6;
   vec3 textCol = aTextColor * uTextGain * textTw * uGain;
-  vec3 treeCol = aColor * kindGain(kind) * tw * (1.0 + mGlow * 1.0) * uGain;
-  // sizes settle into stars early so large halos do not linger as bokeh mid-morph
   float sizeMix = smoothstep(0.0, 0.55, me);
   px = mix(px, textPx, sizeMix);
-  vColor = mix(treeCol, textCol, me);
+  col = mix(col, textCol, me);
+  if (me > 0.45) outKind = 11.0;
 
+  // faint fade-in at boot; train/trail settle glints keep the scene alive
+  float fadeIn = smoothstep(0.0, 0.55, uTime);
+  float settle = 0.0;
+  if (peeled) {
+    float arriveC = aPeel + PEEL_W;
+    settle = exp(-pow((c - arriveC) / 0.018, 2.0));
+  }
+  col *= 1.0 + 0.25 * settle;
+  px *= 1.0 + 0.12 * settle;
+
+  px = clamp(px, 0.8, 360.0 * uPxScale);
   gl_PointSize = px;
-  vAlpha = fadeIn * ghostMask;
-  vKind = (me > 0.45) ? 11.0 : kind;
-  vGhost = uGhosting;
+  vColor = col;
+  vAlpha = fadeIn;
+  vKind = outKind;
+  vGhost = 0.0;
 }`;
 
   const PARTICLE_FS = `#version 300 es
@@ -4123,9 +4507,11 @@ void main() {
     const bg = makeProgram(gl, FS_TRI_VS, BG_FS, 'bg', ['uTime', 'uAspect', 'uTreeNdc', 'uGroundNdc', 'uBgGain', 'uMessage']);
     const particle = makeProgram(gl, PARTICLE_VS, PARTICLE_FS, 'particle',
       ['uTime', 'uAspect', 'uCamZ', 'uPivotY', 'uTanHalf', 'uFit', 'uYaw', 'uPitch', 'uSizeFactor', 'uPxScale',
-       'uMouse', 'uMouseStrength', 'uBurstStart', 'uStarFormAt', 'uGhosting', 'uGhostDt', 'uGhostAlpha', 'uGain',
-       'uMorphFrom', 'uMorphDur', 'uMorphBase', 'uMorphDir', 'uTextGain', 'uTextPxScale'],
-      ['aTarget', 'aStart', 'aColor', 'aSize', 'aDelay', 'aDur', 'aPhase', 'aTwinkle', 'aKind', 'aSeed', 'aSwirl', 'aArc', 'aText', 'aTextColor']);
+       'uMouse', 'uMouseStrength', 'uStarFormAt', 'uGhosting', 'uGhostDt', 'uGhostAlpha', 'uGain',
+       'uMorphFrom', 'uMorphDur', 'uMorphBase', 'uMorphDir', 'uTextGain', 'uTextPxScale',
+       'uClimbStart', 'uClimbDur', 'uBurstStart', 'uBurstDur', 'uBloomStart', 'uBloomDur',
+       'uTrainCenter', 'uTrainCos', 'uTrainSin', 'uTrainScale', 'uTrainPx', 'uTrainDim',
+       'uApexCenter', 'uApexCos', 'uApexSin', 'uApexScale'], null);
     const snow = makeProgram(gl, SNOW_VS, SNOW_FS, 'snow',
       ['uTime', 'uPxScale', 'uReduced', 'uMessage'],
       ['aPos', 'aColor', 'aSize', 'aSeed', 'aPhase', 'aTwinkle', 'aOpacity']);
@@ -4134,7 +4520,6 @@ void main() {
     const composite = makeProgram(gl, FS_TRI_VS, COMPOSITE_FS, 'composite',
       ['uScene', 'uBloomA', 'uBloomB', 'uExposure', 'uBloomStrength', 'uAspect', 'uTime', 'uSat']);
 
-    // Sampler units are fixed per program.
     gl.useProgram(bright.program); gl.uniform1i(bright.u.uTex, 0);
     gl.useProgram(blur.program); gl.uniform1i(blur.u.uTex, 0);
     gl.useProgram(composite.program);
@@ -4144,42 +4529,31 @@ void main() {
 
     const fsVAO = gl.createVertexArray();
 
-    // particle VAO
+    // particle VAO: static 18-float records + dynamic 9-float records (trail / peel / text)
     const particleVAO = gl.createVertexArray();
     const particleVBO = gl.createBuffer();
-    const morphVBO = gl.createBuffer();
+    const dynamicVBO = gl.createBuffer();
+    const PSTRIDE = 18 * 4;
+    const DSTRIDE = 9 * 4;
     gl.bindVertexArray(particleVAO);
     gl.bindBuffer(gl.ARRAY_BUFFER, particleVBO);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 68, 0);
-    gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 68, 12);
-    gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 68, 20);
-    gl.enableVertexAttribArray(3);
-    gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 68, 32);
-    gl.enableVertexAttribArray(4);
-    gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 68, 36);
-    gl.enableVertexAttribArray(5);
-    gl.vertexAttribPointer(5, 1, gl.FLOAT, false, 68, 40);
-    gl.enableVertexAttribArray(6);
-    gl.vertexAttribPointer(6, 1, gl.FLOAT, false, 68, 44);
-    gl.enableVertexAttribArray(7);
-    gl.vertexAttribPointer(7, 1, gl.FLOAT, false, 68, 48);
-    gl.enableVertexAttribArray(8);
-    gl.vertexAttribPointer(8, 1, gl.FLOAT, false, 68, 52);
-    gl.enableVertexAttribArray(9);
-    gl.vertexAttribPointer(9, 1, gl.FLOAT, false, 68, 56);
-    gl.enableVertexAttribArray(10);
-    gl.vertexAttribPointer(10, 1, gl.FLOAT, false, 68, 60);
-    gl.enableVertexAttribArray(11);
-    gl.vertexAttribPointer(11, 1, gl.FLOAT, false, 68, 64);
-    // morph targets: vec2 NDC + vec3 text colour (5 floats / particle)
-    gl.bindBuffer(gl.ARRAY_BUFFER, morphVBO);
-    gl.enableVertexAttribArray(12);
-    gl.vertexAttribPointer(12, 2, gl.FLOAT, false, 20, 0);
-    gl.enableVertexAttribArray(13);
-    gl.vertexAttribPointer(13, 3, gl.FLOAT, false, 20, 8);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, PSTRIDE, 0);    // aStart
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, PSTRIDE, 8);    // aTrain
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, PSTRIDE, 16);   // aTreeTarget
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, PSTRIDE, 28);   // aTreeColor
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, PSTRIDE, 40);   // aSize
+    gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 1, gl.FLOAT, false, PSTRIDE, 44);   // aPhase
+    gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 1, gl.FLOAT, false, PSTRIDE, 48);   // aSeed
+    gl.enableVertexAttribArray(7); gl.vertexAttribPointer(7, 1, gl.FLOAT, false, PSTRIDE, 52);   // aTwinkle
+    gl.enableVertexAttribArray(8); gl.vertexAttribPointer(8, 1, gl.FLOAT, false, PSTRIDE, 56);   // aArc
+    gl.enableVertexAttribArray(9); gl.vertexAttribPointer(9, 1, gl.FLOAT, false, PSTRIDE, 60);   // aKindTone
+    gl.enableVertexAttribArray(10); gl.vertexAttribPointer(10, 1, gl.FLOAT, false, PSTRIDE, 64); // aPeel
+    gl.enableVertexAttribArray(11); gl.vertexAttribPointer(11, 1, gl.FLOAT, false, PSTRIDE, 68); // aTrailDepth
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynamicVBO);
+    gl.enableVertexAttribArray(12); gl.vertexAttribPointer(12, 2, gl.FLOAT, false, DSTRIDE, 0);  // aTrail
+    gl.enableVertexAttribArray(13); gl.vertexAttribPointer(13, 2, gl.FLOAT, false, DSTRIDE, 8);  // aPeelPos
+    gl.enableVertexAttribArray(14); gl.vertexAttribPointer(14, 2, gl.FLOAT, false, DSTRIDE, 16); // aText
+    gl.enableVertexAttribArray(15); gl.vertexAttribPointer(15, 3, gl.FLOAT, false, DSTRIDE, 24); // aTextColor
     gl.bindVertexArray(null);
 
     // snow VAO (10 floats: pos2, color3, size, seed, phase, twinkle, opacity)
@@ -4207,6 +4581,7 @@ void main() {
       dpr: 1,
       targets: null,
       particleCount: 0,
+      dynamicCount: 0,
       snowCount: 0,
       format,
       hdr: format.hdr,
@@ -4218,7 +4593,8 @@ void main() {
             return dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown';
           } catch (e) { return 'unknown'; }
         })(),
-        hdr: format.hdr
+        hdr: format.hdr,
+        maxAttribs: gl.getParameter(gl.MAX_VERTEX_ATTRIBS)
       }
     };
 
@@ -4270,7 +4646,6 @@ void main() {
         for (const key of Object.keys(t)) {
           if (t[key]) { gl.deleteTexture(t[key].tex); gl.deleteFramebuffer(t[key].fbo); }
         }
-        // fall back to 8-bit targets
         fmt = { internal: gl.RGBA8, type: gl.UNSIGNED_BYTE, hdr: false };
         state.format = fmt;
         state.hdr = false;
@@ -4308,15 +4683,16 @@ void main() {
       state.particleCount = count;
     }
 
+    function uploadDynamic(data, count) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, dynamicVBO);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      state.dynamicCount = count != null ? count : 0;
+    }
+
     function uploadSnow(data, count) {
       gl.bindBuffer(gl.ARRAY_BUFFER, snowVBO);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
       state.snowCount = count;
-    }
-
-    function uploadMorph(data) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, morphVBO);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     }
 
     function useTex(unit, tex) {
@@ -4381,8 +4757,7 @@ void main() {
       gl.uniform1f(u.uSizeFactor, sizeFactor);
       gl.uniform1f(u.uPxScale, pxScale);
       gl.uniform2f(u.uMouse, p.mouseX, p.mouseY);
-      gl.uniform1f(u.uMouseStrength, p.mouseStrength);
-      gl.uniform1f(u.uBurstStart, p.burstStart);
+      gl.uniform1f(u.uMouseStrength, p.mouseStrength || 0);
       gl.uniform1f(u.uStarFormAt, p.starFormAt);
       gl.uniform1f(u.uGain, p.gain != null ? p.gain : 1.0);
       gl.uniform1f(u.uMorphFrom, p.morphFrom != null ? p.morphFrom : -100.0);
@@ -4390,7 +4765,24 @@ void main() {
       gl.uniform1f(u.uMorphBase, p.morphBase != null ? p.morphBase : 0.0);
       gl.uniform1f(u.uMorphDir, p.morphDir != null ? p.morphDir : 0.0);
       gl.uniform1f(u.uTextGain, p.textGain != null ? p.textGain : 3.2);
-      // text glints keep a readable physical size on short/landscape screens: dpr * CSS-height factor with a floor
+      gl.uniform1f(u.uClimbStart, p.climbStart != null ? p.climbStart : 3.65);
+      gl.uniform1f(u.uClimbDur, p.climbDur != null ? p.climbDur : 5.0);
+      gl.uniform1f(u.uBurstStart, p.burstStart != null ? p.burstStart : 9.02);
+      gl.uniform1f(u.uBurstDur, p.burstDur != null ? p.burstDur : 0.5);
+      gl.uniform1f(u.uBloomStart, p.bloomStart != null ? p.bloomStart : 9.35);
+      gl.uniform1f(u.uBloomDur, p.bloomDur != null ? p.bloomDur : 2.5);
+      const tr = p.train || { x: 0, y: 0, cos: 1, sin: 0, scale: 1, px: 1, dim: 1 };
+      gl.uniform2f(u.uTrainCenter, tr.x, tr.y);
+      gl.uniform1f(u.uTrainCos, tr.cos);
+      gl.uniform1f(u.uTrainSin, tr.sin);
+      gl.uniform1f(u.uTrainScale, tr.scale);
+      gl.uniform1f(u.uTrainPx, tr.px != null ? tr.px : 1);
+      gl.uniform1f(u.uTrainDim, tr.dim != null ? tr.dim : 1);
+      const ap = p.apex || tr;
+      gl.uniform2f(u.uApexCenter, ap.x, ap.y);
+      gl.uniform1f(u.uApexCos, ap.cos);
+      gl.uniform1f(u.uApexSin, ap.sin);
+      gl.uniform1f(u.uApexScale, ap.scale);
       const textPxScale = state.dpr * Math.max(0.78, Math.min(1.12, state.cssH / 900));
       gl.uniform1f(u.uTextPxScale, textPxScale);
 
@@ -4470,7 +4862,7 @@ void main() {
     function destroy() {
       deleteTargets();
       gl.deleteBuffer(particleVBO);
-      gl.deleteBuffer(morphVBO);
+      gl.deleteBuffer(dynamicVBO);
       gl.deleteBuffer(snowVBO);
       gl.deleteVertexArray(particleVAO);
       gl.deleteVertexArray(snowVAO);
@@ -4485,8 +4877,8 @@ void main() {
       state,
       resize,
       uploadParticles,
+      uploadDynamic,
       uploadSnow,
-      uploadMorph,
       render,
       destroy,
       get width() { return state.W; },
@@ -4503,9 +4895,9 @@ void main() {
 })();
 </script>
   <script>/* ============================================================
-   StarOverlay — 2D additive light layer for the finishing sparkle:
-   star glint / ignition burst, cursor stardust, click bursts & rings.
-   Drawn on a transparent canvas above WebGL, below the UI chrome.
+   StarOverlay — 2D additive light layer for the starlight train and the finishing sparkle:
+   headlamp beam, whistle steam, speed streaks, apex flare, star glint / ignition,
+   cursor stardust, click bursts & rings. Drawn above WebGL, below the UI chrome.
    ============================================================ */
 (function () {
   'use strict';
@@ -4527,6 +4919,14 @@ void main() {
   function smoothstep(a, b, x) {
     const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
+  }
+
+  function clamp01(x) {
+    return Math.max(0, Math.min(1, x));
+  }
+
+  function fract(x) {
+    return x - Math.floor(x);
   }
 
   function seeded(n) {
@@ -4837,6 +5237,220 @@ void main() {
       }
     }
 
+
+    // --- The Starlight Express: analytic headlamp, steam, whistle jets & apex flare ---
+    // Everything here is a pure function of the timeline and the train pose, so paused
+    // frames and capture screenshots show the same steam and light as live playback.
+    function drawWhistleJet(origin, at, strength, time, env, sizeF) {
+      if (!origin) return;
+      const age = time - at;
+      if (age < 0 || age > 1.35) return;
+      const p = clamp01(age / 1.35);
+      const fade = Math.pow(1 - p, 1.7) * strength * env;
+      // expanding breath rings
+      for (let k = 0; k < 3; k++) {
+        const rp = (age - k * 0.14) / (1.12 + k * 0.24);
+        if (rp <= 0 || rp >= 1) continue;
+        const rad = 16 + (96 + 58 * k) * (1 - Math.pow(1 - rp, 2.2));
+        ctx.strokeStyle = rgba(k === 0 ? '#fff2dc' : (k === 1 ? '#ffd6ba' : '#ffe4c4'), Math.pow(1 - rp, 2.0) * fade * (k === 0 ? 0.45 : (k === 1 ? 0.3 : 0.2)));
+        ctx.lineWidth = (k === 0 ? 1.7 : (k === 1 ? 1.1 : 0.8)) * (1 - 0.4 * rp);
+        ctx.beginPath();
+        ctx.arc(origin.x, origin.y - 8, rad, 0, TAU);
+        ctx.stroke();
+      }
+      // upward steam burst
+      for (let i = 0; i < 14; i++) {
+        const sd = seeded(i + 61.3), sd2 = seeded(i + 77.9);
+        const ang = -Math.PI * 0.5 + (sd - 0.5) * 0.85;
+        const dist = (14 + age * (54 + 104 * sd2)) * Math.max(0.62, sizeF);
+        const px = origin.x + Math.cos(ang) * dist + Math.sin(age * 5.0 + i * 1.8) * 7;
+        const py = origin.y - 10 + Math.sin(ang) * dist - 22 * age * (0.5 + sd2) * Math.max(0.62, sizeF);
+        drawSprite(i % 3 === 0 ? '#ffe6c0' : '#fff6ea', px, py, (8 + 28 * p) * (0.7 + 0.7 * sd2) * Math.max(0.78, sizeF), fade * (0.3 + 0.3 * sd) * Math.pow(1 - p, 0.7));
+      }
+    }
+
+    function drawTrainFx(tr, time, reduced) {
+      if (!tr || !tr.visible) return;
+      const env = smoothstep(1.65, 2.95, time) * (1 - smoothstep(tr.burstAt, tr.burstAt + 0.44, time));
+      if (env <= 0.004) return;
+      const fadeBurst = 1 - smoothstep(tr.burstAt + 0.05, tr.burstAt + 0.55, time);
+      const fx = Math.cos(tr.forward), fy = Math.sin(tr.forward);
+      const climb = Math.max(0, Math.min(1, tr.climb || 0));
+      const sizeF = Math.max(0.58, Math.min(1.05, (tr.trainWidthPx || 520) / 560));
+      const compact = (tr.trainWidthPx || 520) < 340;
+      const riseF = compact ? 0.36 : 1.0;
+      const apexF = compact ? 0.62 : 0.86;
+      const apexFade = 1.0 - 0.55 * smoothstep(tr.apexAt - 0.2, tr.apexAt + 0.25, time);
+      const hl = tr.headlamp;
+      const ch = tr.chimney;
+
+      // --- conical aura + glowing ribbon along the spiral (grows with the climb) ---
+      if (tr.base && tr.top && climb > 0.05) {
+        const base = tr.base, top = tr.top;
+        const R = (tr.baseRadiusPx || tr.trainWidthPx * 0.52) * 0.98;
+        const a = env * smoothstep(0.05, 0.42, climb);
+        const midY = (base.y + top.y) * 0.5;
+        // soft warm cone of light — the tree silhouette the trail is wrapping
+        const gWarm = ctx.createLinearGradient(0, base.y, 0, top.y);
+        gWarm.addColorStop(0, 'rgba(255,196,128,' + (0.075 * a).toFixed(3) + ')');
+        gWarm.addColorStop(0.45, 'rgba(255,220,170,' + (0.055 * a).toFixed(3) + ')');
+        gWarm.addColorStop(1, 'rgba(255,236,200,' + (0.015 * a).toFixed(3) + ')');
+        ctx.fillStyle = gWarm;
+        ctx.beginPath();
+        ctx.moveTo(base.x - R, base.y);
+        ctx.quadraticCurveTo(base.x - R * 0.44, midY, top.x, top.y);
+        ctx.quadraticCurveTo(base.x + R * 0.44, midY, base.x + R, base.y);
+        ctx.closePath();
+        ctx.fill();
+        // cool mint breath at the base so it reads as forest green, not only gold
+        const gCool = ctx.createLinearGradient(0, base.y, 0, top.y * 0.35 + base.y * 0.65);
+        gCool.addColorStop(0, 'rgba(112,214,180,' + (0.05 * a).toFixed(3) + ')');
+        gCool.addColorStop(1, 'rgba(112,214,180,0)');
+        ctx.fillStyle = gCool;
+        ctx.beginPath();
+        ctx.moveTo(base.x - R * 0.82, base.y);
+        ctx.quadraticCurveTo(base.x - R * 0.35, midY, top.x, top.y);
+        ctx.quadraticCurveTo(base.x + R * 0.35, midY, base.x + R * 0.82, base.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (tr.path && tr.path.length > 2) {
+        const path = tr.path;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        // wide soft halo then a crisp golden filament
+        ctx.strokeStyle = 'rgba(255,214,150,' + (0.055 * env * smoothstep(0.02, 0.18, climb)).toFixed(3) + ')';
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(path[0][0], path[0][1]);
+        for (let i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,232,190,' + (0.15 * env * smoothstep(0.02, 0.18, climb)).toFixed(3) + ')';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(path[0][0], path[0][1]);
+        for (let i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
+        ctx.stroke();
+      }
+
+      // --- headlamp: warm core + forward cone of light ---
+      if (hl) {
+        const pulse = 0.86 + 0.14 * Math.sin(time * 5.1 + 0.7);
+        const beamLen = Math.min(W * 0.30, 270, (tr.trainWidthPx || 520) * 0.92) * (0.82 + 0.18 * env);
+        ctx.save();
+        ctx.translate(hl.x, hl.y);
+        ctx.rotate(tr.forward);
+        const g = ctx.createLinearGradient(0, 0, beamLen, 0);
+        g.addColorStop(0, 'rgba(255,248,228,' + (0.26 * env * pulse * fadeBurst).toFixed(3) + ')');
+        g.addColorStop(0.22, 'rgba(255,230,182,' + (0.115 * env * pulse * fadeBurst).toFixed(3) + ')');
+        g.addColorStop(0.62, 'rgba(255,215,160,' + (0.045 * env * fadeBurst).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,205,150,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(0, -5.5);
+        ctx.lineTo(beamLen, -beamLen * 0.21);
+        ctx.lineTo(beamLen, beamLen * 0.21);
+        ctx.lineTo(0, 5.5);
+        ctx.closePath();
+        ctx.fill();
+        // crisp inner beam
+        const g2 = ctx.createLinearGradient(0, 0, beamLen * 0.72, 0);
+        g2.addColorStop(0, 'rgba(255,252,240,' + (0.22 * env * pulse * fadeBurst).toFixed(3) + ')');
+        g2.addColorStop(0.5, 'rgba(255,238,200,' + (0.075 * env * fadeBurst).toFixed(3) + ')');
+        g2.addColorStop(1, 'rgba(255,225,180,0)');
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.moveTo(0, -2.2);
+        ctx.lineTo(beamLen * 0.72, -beamLen * 0.068);
+        ctx.lineTo(beamLen * 0.72, beamLen * 0.068);
+        ctx.lineTo(0, 2.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const rgR = 38 * sizeF;
+        const rg = ctx.createRadialGradient(hl.x, hl.y, 0, hl.x, hl.y, rgR);
+        rg.addColorStop(0, 'rgba(255,250,236,' + (0.72 * env * pulse * fadeBurst).toFixed(3) + ')');
+        rg.addColorStop(0.28, 'rgba(255,232,188,' + (0.32 * env * fadeBurst).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(255,205,150,0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(hl.x, hl.y, rgR, 0, TAU);
+        ctx.fill();
+        drawSprite('#fff7e6', hl.x, hl.y, 11 * sizeF * (0.9 + 0.1 * pulse), 0.88 * env * fadeBurst);
+      }
+
+      // --- cab window warmth ---
+      if (tr.cabWindow) {
+        const cw = tr.cabWindow;
+        const breathe = 0.78 + 0.22 * Math.sin(time * 2.2 + 1.3);
+        const cg = ctx.createRadialGradient(cw.x, cw.y, 0, cw.x, cw.y, 22);
+        cg.addColorStop(0, 'rgba(255,222,166,' + (0.34 * env * breathe * fadeBurst).toFixed(3) + ')');
+        cg.addColorStop(0.4, 'rgba(255,196,128,' + (0.14 * env * fadeBurst).toFixed(3) + ')');
+        cg.addColorStop(1, 'rgba(255,170,100,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(cw.x, cw.y, 22, 0, TAU);
+        ctx.fill();
+      }
+
+      // --- chimney steam trail (deterministic looping puffs) ---
+      if (ch && time > 1.9) {
+        const n = 21;
+        for (let i = 0; i < n; i++) {
+          const sd = seeded(i + 21.3), sd2 = seeded(i + 57.1), sd3 = seeded(i + 93.7);
+          const rate = 0.66 + 0.22 * sd;
+          const age = fract(time * rate + i / n + sd3 * 0.11);
+          const travel = ((34 + 205 * age) * (0.5 + 0.62 * climb) + 8) * (compact ? 0.74 : 1);
+          const px = ch.x - fx * travel + Math.sin(age * 5.2 + i * 1.9) * (7 + 17 * age) * sizeF;
+          const py = ch.y - fy * travel - (16 + 78 * age) * riseF + Math.cos(age * 4.4 + i * 2.2) * (5 + 9 * age) * sizeF;
+          const size = (3.6 + 21 * age) * (0.62 + 0.75 * sd2) * sizeF;
+          const alpha = env * fadeBurst * apexFade * Math.pow(1 - age, 1.2) * (0.085 + 0.19 * sd) * (0.7 + 0.5 * Math.min(1, time / 3.4));
+          drawSprite(i % 3 === 0 ? '#ffe9c8' : (i % 3 === 1 ? '#fff5e8' : '#ffd9ad'), px, py, size * 2.2, alpha);
+        }
+      }
+
+      // --- whistle jets: departure toot and the apex call ---
+      drawWhistleJet(ch, tr.whistleAt, 1.0, time, env, sizeF);
+      if (!compact) drawWhistleJet(ch || hl, tr.apexAt - 0.06, 0.6, time, env * apexFade, sizeF);
+
+      // --- apex: the moment before the train becomes a star ---
+      const fa = time - (tr.apexAt + 0.06);
+      if (fa > -0.15 && fa < 1.15 && tr.apex) {
+        const p = clamp01(fa / 1.15);
+        const fade = Math.pow(1 - p, 2.0);
+        const ease = 1 - Math.pow(1 - p, 2.4);
+        const ax = tr.apex.x, ay = tr.apex.y;
+        const apexR = (120 + 160 * ease) * apexF;
+        const g = ctx.createRadialGradient(ax, ay, 0, ax, ay, apexR);
+        g.addColorStop(0, 'rgba(255,250,236,' + (0.52 * fade).toFixed(3) + ')');
+        g.addColorStop(0.25, 'rgba(255,230,186,' + (0.28 * fade).toFixed(3) + ')');
+        g.addColorStop(0.65, 'rgba(255,205,150,' + (0.10 * fade).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,190,140,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(ax, ay, apexR, 0, TAU);
+        ctx.fill();
+        // star rays
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * TAU + 0.22 + 0.08 * Math.sin(time * 2.1 + i);
+          const len = (46 + 122 * ease) * (0.55 + 0.6 * seeded(i + 7.7)) * apexF;
+          drawRay(ax, ay, a, len, (2.8 + 2.2 * seeded(i + 3.1)) * Math.max(0.7, apexF), i % 2 === 0 ? '#ffe7be' : '#ffd0c2', fade * (0.36 + 0.24 * seeded(i + 9.3)));
+        }
+        // expanding ring
+        if (fa > 0.02) {
+          const rp = clamp01((fa - 0.02) / 0.95);
+          if (rp < 1) {
+            ctx.strokeStyle = rgba('#ffe9c6', Math.pow(1 - rp, 2.0) * 0.38);
+            ctx.lineWidth = 1.6 * (1 - 0.4 * rp);
+            ctx.beginPath();
+            ctx.arc(ax, ay, 18 + 230 * (1 - Math.pow(1 - rp, 2.3)) * apexF, 0, TAU);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
     function draw(state, dt) {
       const time = state.time || 0;
       const paused = !!state.paused;
@@ -4847,6 +5461,8 @@ void main() {
 
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter';
+
+      if (state.train) drawTrainFx(state.train, time, reduced);
 
       const starX = state.starX;
       const starY = state.starY;
@@ -4966,66 +5582,257 @@ void main() {
   window.StarOverlay = { create };
 })();
 </script>
-  <script>/* 运行记录里展示的源码节选与中文解释。
-   事件代码（INIT / GATHER / …）→ 源码摘录 + 中文解释；
-   节选真实源码，为排版可读性略作换行或省略；完整实现见 src/ 对应文件。
-   修改后运行 node build.mjs，会内联进 index.html。 */
-window.StarRunlogSources = {
-  "INIT": {
-    "file": "src/tree-layout.js",
-    "code": "var st = intro.start;\nD.tx.push(x); D.ty.push(y); D.tz.push(z);\nD.delay.push(Math.max(0, intro.delay));\nD.dur.push(Math.max(0.05, intro.dur));\nD.swirl.push(clamp(intro.swirl, -1, 1));\nD.sx.push(clamp(st[0], -1.15, 1.15));\nD.sy.push(clamp(st[1], -1.15, 1.15));",
-    "explain": "先为每颗粒子记下树上的目标位置、屏幕上的起点，以及各自的出发延迟、飞行时长与漩涡强度；所有随机数都来自同一个固定种子。布局生成 16,180 颗（含树晕），引擎再追加 528 颗地面星屑、漂浮尘埃与星心柔光，共 16,708 颗。"
-  },
-  "GATHER": {
-    "file": "src/renderer.js",
-    "code": "float rawT = (tNow - aDelay) / max(aDur, 0.001);\nfloat e = easeSmooth(rawT);\nvec2 ctrl = mix(sA, tA, 0.5)\n          + perp * aSwirl * (0.18 + 0.55 * dist);\nfloat om = 1.0 - e;\nvec2 pA = om * om * sA + 2.0 * om * e * ctrl\n        + e * e * tA;",
-    "explain": "顶点着色器把每颗粒子的屏幕起点 sA 与树上目标点 tA 用二次贝塞尔曲线连起来；控制点 ctrl 由 aSwirl 往侧面推开，所以星屑是盘旋着聚拢，而不是走直线。"
-  },
-  "STAR": {
-    "file": "src/app.js + src/overlay.js",
-    "code": "S.starFlash = Math.exp(\n  -Math.pow((t - (S.starFormAt + 0.10)) / 0.40, 2));\n\nconst rad = 24 + (230 + 100 * k)\n  * (1 - Math.pow(1 - rp, 2.4));\nctx.arc(sx, sy, rad, 0, TAU);",
-    "explain": "树顶星就位时，renderFrame 算出一个高斯闪辉包络；叠加层同时画出扩散的冲击环、46 颗放射星屑与核心泛光，让整棵树在约 6.1 秒被点亮。"
-  },
-  "TREE": {
-    "file": "src/app.js",
-    "code": "const layout = window.StarTreeLayout.build({\n  density, seed\n});\nconst meta = layout.meta || {};\nS.formedAt = S.introDuration + 0.35;",
-    "explain": "布局器按密度与种子生成整棵树；星爆结束后再等 0.35 秒进入 formed 状态，副标题、提示和运行记录一起切换为成树态（READY）。"
-  },
-  "TAP": {
-    "file": "src/app.js",
-    "code": "function handlePointerDown(e) {\n  if (e.target && e.target.closest\n      && e.target.closest('button, a, [data-no-burst], .runlog')) return;\n  const c = pointerCoords(e);\n  const formed = S.time >= S.formedAt || S.skippedIntro;\n  if (formed) {\n    toggleMessage(false);\n  }\n}",
-    "explain": "全局监听 pointerdown：按钮和运行记录面板本身不参与，成树后任意点击都交给 toggleMessage——第一次把星光变成文字，第二次让星光回到树上。"
-  },
-  "WRITE": {
-    "file": "src/app.js",
-    "code": "ctx.font = '700 ' + fontSize.toFixed(2)\n  + 'px ' + MESSAGE_FONT;\nfor (let i = 0; i < MESSAGE_LINES.length; i++)\n  ctx.fillText(MESSAGE_LINES[i], W / 2, lineY[i]);\n\nconst img = ctx.getImageData(0, 0, cv.width, cv.height).data;\nif (img[row + x * 4 + 3] > 96) pts.push(px, py);",
-    "explain": "把两行告白用 Noto Serif SC 700 画到离屏 canvas，再扫描 alpha 大于 96 的亮像素作为候选点；随后每一颗粒子都会分到一个字形上的目标点——字就是由这些光点拼出来的。"
-  },
-  "WORDS": {
-    "file": "src/renderer.js",
-    "code": "float mp = morphAt(tNow);\nfloat mDelay = 0.14 * textX01 + 0.10 * aSeed;\nfloat mRaw = clamp((mp - mDelay) / 0.76, 0.0, 1.0);\nfloat me = easeSmooth(mRaw);\n\nvec2 mPos = mix(fromA, toA, me)\n  + perpM * (0.07 + 0.24 * aSeed)\n  * ((aSeed - 0.5) * 2.0) * bow;\nndc = vec2(mPos.x / uAspect, mPos.y);\n\npx = mix(px, textPx, sizeMix);\nvColor = mix(treeCol, textCol, me);",
-    "explain": "morphAt(tNow) 给出整体进度；粒子按横向位置与随机种子错开 0–0.24，沿带弓形偏移的路径飞向字形点，同时把大小和颜色混合成星屑字参数。"
-  },
-  "BACK": {
-    "file": "src/app.js",
-    "code": "const pNow = morphProgressAt(S.time);\nS.morph = (immediate || S.reduced)\n  ? { from: -100, dur: 1, base: 0, dir: 0 }\n  : { from: S.time,\n      dur: MORPH_OUT * Math.max(0.35, pNow),\n      base: pNow, dir: -1 };",
-    "explain": "再次点击时，先读取当前进度 pNow 当作反向动画的起点，时长按当前进度缩放（越接近树就越短）；所以即使文字刚写了一半，也能从当前位置平滑飞回，不会瞬间跳回树。"
-  },
-  "HOME": {
-    "file": "src/app.js",
-    "code": "} else if (RL.phase === 'returning'\n    && !RL.returnDone && p <= 0.001) {\n  RL.returnDone = true;\n  runLogSetPhase('ready');\n  runLogAdd('HOME', '圣诞树归来', t, 'cool');\n}",
-    "explain": "反向进度 p 回到 0，就是星光完全落回树上的时刻；这时写入 HOME、状态切回 READY，本轮运行结束。"
-  },
-  "SKIP": {
-    "file": "src/app.js",
-    "code": "} else if (S.reduced) {\n  S.skippedIntro = true;\n  S.time = S.formedAt + 0.9;\n  S.paused = false;\n  S.playing = true;\n}",
-    "explain": "检测到 prefers-reduced-motion 时，不播放 6.2 秒的汇聚与变形，直接把时间跳到成树之后；点击仍可成句/归树，但只做即时切换，日志用 SKIP 标明。"
+  <script>/* ============================================================
+   StarTrainAudio — synthesized train whistle, wheel chug, burst
+   and Christmas chimes. No audio files, no network, optional only:
+   the experience is fully watchable muted; sound starts on the
+   user's explicit toggle (speaker button / M).
+   ============================================================ */
+(function () {
+  'use strict';
+
+  let ctx = null;
+  let master = null;
+  let noiseBuf = null;
+  let enabled = false;
+
+  function ensure() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.0001;
+      master.connect(ctx.destination);
+      // 2 seconds of soft white noise for steam / chuff / whoosh
+      const len = Math.floor(ctx.sampleRate * 2);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = last * 0.72 + white * 0.28;
+        d[i] = white * 0.55 + last * 0.75;
+      }
+    } catch (err) {
+      ctx = null;
+      master = null;
+      noiseBuf = null;
+      return null;
+    }
+    return ctx;
   }
-};
+
+  function now() { return ctx ? ctx.currentTime : 0; }
+
+  function setEnabled(on) {
+    if (!ensure()) return false;
+    enabled = !!on;
+    const t = now();
+    if (enabled) {
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (err) { /* ignore */ } }
+      try {
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
+        master.gain.linearRampToValueAtTime(0.62, t + 0.22);
+      } catch (err) { /* ignore */ }
+    } else {
+      try {
+        master.gain.cancelScheduledValues(t);
+        master.gain.setTargetAtTime(0.0001, t, 0.07);
+      } catch (err) { /* ignore */ }
+    }
+    return enabled;
+  }
+
+  function toggle() { return setEnabled(!enabled); }
+  function isEnabled() { return enabled; }
+
+  function noiseSource(t0, dur) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    src.start(t0, Math.random() * 1.4);
+    src.stop(t0 + dur + 0.05);
+    return src;
+  }
+
+  // --- one steam-whistle voice: a chord of warm, slightly detuned tones + a breath of steam ---
+  function whistle(strength) {
+    if (!enabled || !ctx) return;
+    const s = strength == null ? 1 : Math.max(0.35, Math.min(1, strength));
+    const t0 = now() + 0.02;
+    const blasts = [
+      { at: 0.00, dur: 0.34, amp: 0.72 },
+      { at: 0.42, dur: 1.18, amp: 1.0 }
+    ];
+    const chord = [
+      { f: 466.16, g: 0.20, type: 'triangle' },
+      { f: 587.33, g: 0.22, type: 'triangle' },
+      { f: 698.46, g: 0.17, type: 'sine' },
+      { f: 932.33, g: 0.075, type: 'sine' }
+    ];
+    for (const b of blasts) {
+      const t = t0 + b.at;
+      const dur = b.dur;
+      const out = ctx.createGain();
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.linearRampToValueAtTime(0.20 * s * b.amp, t + 0.07);
+      out.gain.setValueAtTime(0.20 * s * b.amp, t + dur * 0.72);
+      out.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1700, t);
+      lp.frequency.linearRampToValueAtTime(2500, t + 0.12);
+      lp.Q.value = 0.7;
+      out.connect(lp);
+      lp.connect(master);
+
+      const vib = ctx.createOscillator();
+      vib.frequency.value = 4.6 + Math.random() * 1.4;
+      const vibGain = ctx.createGain();
+      vibGain.gain.value = 5.5;
+      vib.connect(vibGain);
+      vib.start(t);
+      vib.stop(t + dur + 0.05);
+
+      for (const c of chord) {
+        const osc = ctx.createOscillator();
+        osc.type = c.type;
+        osc.frequency.setValueAtTime(c.f * 0.985, t);
+        osc.frequency.linearRampToValueAtTime(c.f, t + 0.22);
+        osc.frequency.linearRampToValueAtTime(c.f * 0.992, t + dur);
+        vibGain.connect(osc.detune);
+        const g = ctx.createGain();
+        g.gain.value = c.g;
+        osc.connect(g);
+        g.connect(out);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+      }
+
+      // steam breath
+      const n = noiseSource(t, dur);
+      const nf = ctx.createBiquadFilter();
+      nf.type = 'bandpass';
+      nf.frequency.setValueAtTime(1400, t);
+      nf.frequency.linearRampToValueAtTime(2600, t + 0.3);
+      nf.Q.value = 0.8;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(0.055 * s * b.amp, t + 0.08);
+      ng.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+      n.connect(nf);
+      nf.connect(ng);
+      ng.connect(master);
+    }
+  }
+
+  // --- a soft chime cluster (used at burst / tree arrival) ---
+  function chimes(t0, notes, amp, spread) {
+    for (let i = 0; i < notes.length; i++) {
+      const f = notes[i];
+      const t = t0 + i * (spread || 0.08);
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(f * 2.004, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(amp * 0.11, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0002, t + 1.6 + i * 0.12);
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.24;
+      osc.connect(g);
+      osc2.connect(g2);
+      g2.connect(g);
+      g.connect(master);
+      osc.start(t); osc.stop(t + 2.4);
+      osc2.start(t); osc2.stop(t + 2.4);
+    }
+  }
+
+  function burst() {
+    if (!enabled || !ctx) return;
+    const t = now() + 0.01;
+    // airy whoosh
+    const n = noiseSource(t, 0.7);
+    const nf = ctx.createBiquadFilter();
+    nf.type = 'bandpass';
+    nf.frequency.setValueAtTime(380, t);
+    nf.frequency.exponentialRampToValueAtTime(3400, t + 0.45);
+    nf.Q.value = 0.9;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(0.16, t + 0.06);
+    ng.gain.exponentialRampToValueAtTime(0.0004, t + 0.7);
+    n.connect(nf); nf.connect(ng); ng.connect(master);
+    // bright star seeds
+    chimes(t + 0.04, [1046.5, 1318.5, 1568.0, 2093.0], 0.9, 0.045);
+  }
+
+  function tree() {
+    if (!enabled || !ctx) return;
+    const t = now() + 0.05;
+    chimes(t, [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0], 0.85, 0.11);
+    // warm pad
+    for (const f of [130.81, 196.0, 261.63]) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.028, t + 0.9);
+      g.gain.setValueAtTime(0.028, t + 3.2);
+      g.gain.exponentialRampToValueAtTime(0.0003, t + 6.2);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 6.4);
+    }
+  }
+
+  // --- a single wheel chuff: low thump + short filtered steam puff ---
+  function chug(intensity) {
+    if (!enabled || !ctx) return;
+    const amp = (intensity == null ? 1 : Math.max(0.2, Math.min(1, intensity)));
+    const t = now() + 0.005;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(66, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.linearRampToValueAtTime(0.095 * amp, t + 0.018);
+    og.gain.exponentialRampToValueAtTime(0.0002, t + 0.17);
+    o.connect(og); og.connect(master);
+    o.start(t); o.stop(t + 0.2);
+
+    const n = noiseSource(t, 0.18);
+    const nf = ctx.createBiquadFilter();
+    nf.type = 'bandpass';
+    nf.frequency.setValueAtTime(260 + Math.random() * 120, t);
+    nf.Q.value = 0.7;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(0.07 * amp, t + 0.025);
+    ng.gain.exponentialRampToValueAtTime(0.0003, t + 0.18);
+    n.connect(nf); nf.connect(ng); ng.connect(master);
+  }
+
+  function clickChime() {
+    if (!enabled || !ctx) return;
+    chimes(now() + 0.01, [880, 1174.66, 1318.5], 0.32, 0.035);
+  }
+
+  window.StarTrainAudio = { ensure, setEnabled, toggle, isEnabled, whistle, burst, tree, chug, clickChime };
+})();
 </script>
   <script>/* ============================================================
-   A Tree of Starlight — experience orchestration
-   Timeline, layout integration, pointer interactions, UI, debug API.
+   The Starlight Express — experience orchestration
+   Stardust gathers into a steam train, the train spirals up a
+   conical helix of starlight, and its trail blooms into a tree.
    ============================================================ */
 (function () {
   'use strict';
@@ -5038,22 +5845,38 @@ window.StarRunlogSources = {
   const TAN_HALF = Math.tan(FOV_DEG * Math.PI / 360);
   const BASE_FIT = 0.84;
   const STAR_Y_FALLBACK = 2.58;
-  const STAR_FORM_FALLBACK = 6.05;
-  const INTRO_END_FALLBACK = 6.2;
-  const BURST_DURATION = 2.9;
   const MAX_DPR = 2;
   const MESSAGE_TEXT = '昌雅雯，在一起好不';
   const MESSAGE_LINES = ['昌雅雯，', '在一起好不'];
   const MESSAGE_FONT = '"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif';
   const MORPH_IN = 2.7;
   const MORPH_OUT = 1.8;
+  const TAU = Math.PI * 2;
+  const PEEL_W = 0.042;
+  const PEEL_FRAC = 0.58;
+
+  // Master timeline of the journey.
+  const TL = {
+    formStart: 0.50,
+    whistle: 3.10,
+    climbStart: 3.65,
+    climbDur: 5.00,
+    burstStart: 9.02,
+    burstDur: 0.50,
+    bloomStart: 9.35,
+    bloomDur: 2.50,
+    starFormAt: 11.05,
+    formedAt: 11.85
+  };
+  const CLIMB_END = TL.climbStart + TL.climbDur;
+  const BLOOM_END = TL.bloomStart + TL.bloomDur;
 
   const query = new URLSearchParams(window.location.search);
   const CAPTURE = query.get('capture') === '1';
   const MESSAGE_QUERY = query.get('msg') === '1';
   const CAPTURE_T = (() => {
-    const v = parseFloat(query.get('t') || '7.5');
-    return isFinite(v) ? Math.max(0, Math.min(120, v)) : 7.5;
+    const v = parseFloat(query.get('t') || '4.7');
+    return isFinite(v) ? Math.max(0, Math.min(120, v)) : 4.7;
   })();
   const DENSITY_OVERRIDE = (() => {
     const v = parseFloat(query.get('density') || '');
@@ -5063,20 +5886,30 @@ window.StarRunlogSources = {
     const v = parseFloat(query.get(key) || '');
     return isFinite(v) ? v : fallback;
   };
-  // Tunable art-direction parameters (also overridable via URL for quick visual tests)
   const TUNE = {
-    exposure: num('ex', 0.84),
-    bloom: num('bloom', 0.65),
+    exposure: num('ex', 0.86),
+    bloom: num('bloom', 0.64),
     gain: num('gain', 0.49),
     bgGain: num('bg', 0.34),
     saturation: num('sat', 1.12),
-    threshold: num('thr', 0.72),
+    threshold: num('thr', 0.70),
     knee: num('knee', 0.65),
-    ghostScale: num('ghost', 1.6),
+    ghostScale: num('ghost', 1.7),
     textGain: num('tg', 2.9)
   };
 
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const STAGE_LABEL = {
+    dust: '星尘正在醒来',
+    forming: '点点星光，正在聚成一列火车',
+    whistle: '星光特快 · 鸣笛启程',
+    climb: '沿着星光螺旋，驶向圣诞树顶',
+    apex: '抵达树顶，星光将要落成圣诞树',
+    burst: '列车化作漫天星火',
+    bloom: '星光轨迹，正在长成圣诞树',
+    tree: ''
+  };
 
   const el = {
     app: document.getElementById('app'),
@@ -5086,20 +5919,12 @@ window.StarRunlogSources = {
     fallback: document.getElementById('fallback'),
     fallbackText: document.getElementById('fallback-text'),
     btnReplay: document.getElementById('btn-replay'),
+    btnSound: document.getElementById('btn-sound'),
     btnFullscreen: document.getElementById('btn-fullscreen'),
     hero: document.querySelector('.hero'),
     hint: document.getElementById('hint'),
-    message: document.getElementById('star-message'),
-    runlog: document.getElementById('runlog'),
-    runlogRun: document.getElementById('runlog-run'),
-    runlogState: document.getElementById('runlog-state'),
-    runlogStateText: document.getElementById('runlog-state-text'),
-    runlogFlow: document.getElementById('runlog-flow'),
-    runlogList: document.getElementById('runlog-list'),
-    runlogOutput: document.getElementById('runlog-output'),
-    runlogOutputText: document.getElementById('runlog-output-text'),
-    runlogPast: document.getElementById('runlog-past'),
-    runlogPastList: document.getElementById('runlog-past-list')
+    hintJourneyText: document.getElementById('hint-journey-text'),
+    message: document.getElementById('star-message')
   };
 
   const S = {
@@ -5112,7 +5937,8 @@ window.StarRunlogSources = {
     skippedIntro: false,
     awake: false,
     formed: false,
-    burstStart: -100,
+    stage: 'dust',
+    stageLabel: '',
     w: 1,
     h: 1,
     aspect: 1,
@@ -5128,13 +5954,11 @@ window.StarRunlogSources = {
     morph: { from: -100, dur: 1, base: 0, dir: 0 },
     messageMeta: null,
     textTargets: null,
-    starFormAt: STAR_FORM_FALLBACK,
-    introDuration: INTRO_END_FALLBACK,
-    formedAt: INTRO_END_FALLBACK,
+    starFormAt: TL.starFormAt,
+    formedAt: TL.formedAt,
     starWorld: [0, STAR_Y_FALLBACK, 0],
     starScreen: { x: 0, y: 0 },
     starFlash: 0,
-    burstEnv: 0,
     mouseStrength: 0,
     pointer: {
       x: 0, y: 0, nx: 0, ny: 0,
@@ -5145,12 +5969,22 @@ window.StarRunlogSources = {
     counts: null,
     particleCount: 0,
     snowCount: 0,
+    metrics: null,
+    trainMeta: null,
+    staticData: null,
+    trainLocal: null,
+    roles: null,
+    dynData: null,
+    layoutStats: null,
+    soundOn: false,
+    audioFlags: { whistle: false, apex: false, burst: false, tree: false, lastBeat: -1 },
     renderer: null,
     overlay: null
   };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
+  const fract = (x) => x - Math.floor(x);
 
   function smoothstep(a, b, x) {
     const t = clamp((x - a) / (b - a), 0, 1);
@@ -5163,14 +5997,12 @@ window.StarRunlogSources = {
     c = clamp(c, 0, 1);
     return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   }
-
   function hexToLinear(hex) {
     const h = hex.replace('#', '');
     const full = h.length === 3 ? h.split('').map((x) => x + x).join('') : h;
     const n = parseInt(full, 16);
     return [srgbToLinear(((n >> 16) & 255) / 255), srgbToLinear(((n >> 8) & 255) / 255), srgbToLinear((n & 255) / 255)];
   }
-
   const HEX = {
     ground: ['#d7e7ff', '#f5f2ff', '#ffe2b4', '#ffd0a0', '#bdf4e2', '#ffd4e4', '#c8f3ff'],
     dust: ['#ffe8c2', '#ffd39c', '#ffb9c9', '#ffa3de', '#a9eaff', '#c9b9ff', '#fff5e5'],
@@ -5180,14 +6012,11 @@ window.StarRunlogSources = {
     starRose: '#ffb4c8',
     starCyan: '#a9e8ff'
   };
-
   const LIN = {};
   for (const key of Object.keys(HEX)) {
     if (Array.isArray(HEX[key])) LIN[key] = HEX[key].map(hexToLinear);
     else LIN[key] = hexToLinear(HEX[key]);
   }
-
-  /* ---------------------------- deterministic rng ---------------------------- */
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -5199,10 +6028,8 @@ window.StarRunlogSources = {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-
   function pickColor(list, r) {
-    const i = Math.min(list.length - 1, Math.floor(r * list.length));
-    return list[i];
+    return list[Math.min(list.length - 1, Math.floor(r * list.length))];
   }
 
   /* ---------------------------- viewport helpers ---------------------------- */
@@ -5210,13 +6037,9 @@ window.StarRunlogSources = {
   function getFit(w, h) {
     const aspect = w / h;
     let fit = Math.min(BASE_FIT, 1.5 * aspect);
-    // compact viewport height (landscape phones / short windows): pull the tree in a touch
-    if (aspect >= 1.0) {
-      fit *= Math.min(1, Math.max(0.72, h / 820));
-    }
+    if (aspect >= 1.0) fit *= Math.min(1, Math.max(0.72, h / 820));
     return fit;
   }
-
   function computeDpr(w, h) {
     const raw = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     const small = Math.min(w, h) < 700;
@@ -5225,7 +6048,6 @@ window.StarRunlogSources = {
     const qualityScale = [0.62, 0.8, 1][S.quality] || 1;
     return Math.max(0.75, Math.min(raw, cap) * qualityScale);
   }
-
   function updateViewport() {
     const rect = el.app.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width || window.innerWidth || 1));
@@ -5239,7 +6061,7 @@ window.StarRunlogSources = {
     if (S.overlay) S.overlay.resize(w, h, S.dpr);
   }
 
-  /* ---------------------------- 3D projection (mirrors shader) ---------------------------- */
+  /* ---------------------------- 3D projection (tree) ---------------------------- */
 
   function projectTreePoint(p) {
     const py = CAM_Y;
@@ -5265,28 +6087,152 @@ window.StarRunlogSources = {
     };
   }
 
+  /* ---------------------------- the starlight railway ---------------------------- */
+
+  // Aspect-corrected 2D stage: 1 unit = half the viewport height, x ∈ [-aspect, aspect], y up.
+  function computeMetrics() {
+    const W = S.w, H = S.h, unit = H / 2;
+    const short = H < 720;
+    const tiny = H < 450;
+    let trainWidthPx, Rpx, tilt, basePx, apexPx, turns;
+    if (tiny) {
+      // landscape phones: fewer turns, tighter train, keep the whole spiral between title and hint
+      trainWidthPx = Math.max(140, Math.min(0.46 * H, 0.58 * W, 280));
+      Rpx = Math.min(0.28 * H, 0.38 * W);
+      tilt = 0.16;
+      basePx = H * 0.76;
+      apexPx = H * 0.40;
+      turns = 3.0;
+    } else if (short) {
+      trainWidthPx = Math.max(150, Math.min(0.55 * H, 0.58 * W, 560));
+      Rpx = Math.min(0.33 * H, 0.42 * W);
+      tilt = 0.20;
+      basePx = H * 0.71;
+      apexPx = H * 0.38;
+      turns = 3.0;
+    } else {
+      trainWidthPx = Math.max(140, Math.min(0.58 * W, 0.62 * H, 640));
+      Rpx = Math.min(0.34 * H, 0.42 * W);
+      tilt = 0.22;
+      basePx = H * 0.755;
+      apexPx = H * 0.375;
+      turns = 4.0;
+    }
+    const R0 = Rpx / unit;
+    const R1 = Math.max(0.10, R0 * 0.20);
+    const yF0 = 1 - 2 * basePx / H;
+    const yF1 = 1 - 2 * apexPx / H;
+    const yC0 = yF0 - R0 * tilt;
+    const yC1 = yF1 - R1 * tilt;
+    const sAc = trainWidthPx / unit;
+    return { W, H, unit, trainWidthPx, Rpx, R0, R1, tilt, yC0, yC1, sAc, turns, basePx, apexPx };
+  }
+
+  function climbAt(t) {
+    return smoothstep(TL.climbStart, CLIMB_END, t);
+  }
+  function burstAt(t) {
+    return smoothstep(TL.burstStart, TL.burstStart + TL.burstDur, t);
+  }
+  function bloomAt(t) {
+    return smoothstep(TL.bloomStart, BLOOM_END, t);
+  }
+
+  // Conical helix: 4 turns around a cone; radius and centreline ease smoothly at both ends.
+  function helixPoint(c, m) {
+    c = clamp(c, 0, 1);
+    const e = c * c * (3 - 2 * c);
+    const th = Math.PI * 0.5 - c * TAU * m.turns;
+    const R = m.R0 + (m.R1 - m.R0) * e;
+    const yC = m.yC0 + (m.yC1 - m.yC0) * Math.pow(c, 0.78);
+    return {
+      x: R * Math.cos(th),
+      y: yC + R * Math.sin(th) * m.tilt,
+      depth: Math.sin(th),
+      theta: th,
+      R
+    };
+  }
+
+  // Train pose on the helix: position, heading (in ac space), perspective scale and dimming.
+  function poseAt(c, m) {
+    c = clamp(c, 0, 1);
+    const p = helixPoint(c, m);
+    const a = helixPoint(Math.max(0, c - 0.004), m);
+    const b = helixPoint(Math.min(1, c + 0.004), m);
+    let dx = b.x - a.x, dy = b.y - a.y;
+    if (Math.abs(dx) + Math.abs(dy) < 1e-7) { dx = 1; dy = 0; }
+    const ang = Math.atan2(dy, dx);
+    const depthF = 0.5 + 0.5 * p.depth; // 0 back, 1 front
+    const persp = 0.74 + 0.26 * depthF;
+    const shrink = 0.94 - 0.18 * c;
+    const scale = m.sAc * persp * shrink;
+    const widthF = Math.max(0.78, Math.min(1.0, m.trainWidthPx / 558));
+    const px = (0.80 + 0.22 * persp) * (0.94 - 0.10 * c) * widthF;
+    const dim = (0.82 + 0.18 * depthF) * (0.97 - 0.08 * c);
+    return { x: p.x, y: p.y, cos: Math.cos(ang), sin: Math.sin(ang), ang, scale, px, dim, depth: p.depth, c, theta: p.theta };
+  }
+
+  function climbNow() {
+    return S.skippedIntro ? 1 : climbAt(S.time);
+  }
+
+  function poseToScreen(pose, m) {
+    return {
+      x: pose.x * m.unit + m.W / 2,
+      y: m.H / 2 - pose.y * m.unit,
+      angle: -pose.ang,
+      scalePx: pose.scale * m.unit,
+      cos: pose.cos,
+      sin: pose.sin,
+      depth: pose.depth,
+      dim: pose.dim
+    };
+  }
+
+  const FALLBACK_ANCHORS = {
+    headlamp: [0.37, 0.13],
+    chimneyTop: [0.22, 0.22],
+    cabWindow: [-0.36, 0.06]
+  };
+
+  function anchorsScreen(pose, m) {
+    const sp = poseToScreen(pose, m);
+    const A = (S.trainMeta && S.trainMeta.anchors) || {};
+    function conv(arr, fallback) {
+      const a = Array.isArray(arr) && arr.length >= 2 ? arr : fallback;
+      const lx = a[0], ly = a[1];
+      return {
+        x: sp.x + (pose.cos * lx - pose.sin * ly) * sp.scalePx,
+        y: sp.y - (pose.sin * lx + pose.cos * ly) * sp.scalePx
+      };
+    }
+    return {
+      headlamp: conv(A.headlamp, FALLBACK_ANCHORS.headlamp),
+      chimney: conv(A.chimneyTop || A.chimney, FALLBACK_ANCHORS.chimneyTop),
+      cabWindow: conv(A.cabWindow, FALLBACK_ANCHORS.cabWindow),
+      pose: sp
+    };
+  }
+
   /* ---------------------------- message morph helpers ---------------------------- */
 
   function easeSmooth(t) {
     t = clamp(t, 0, 1);
     return t * t * (3 - 2 * t);
   }
-
   function morphProgressAt(t) {
     const m = S.morph;
     if (!m.dir) return clamp(m.base, 0, 1);
     const u = clamp((t - m.from) / Math.max(0.001, m.dur), 0, 1);
     return clamp(m.base + m.dir * easeSmooth(u), 0, 1);
   }
-
   function morphStable() {
     if (!S.morph.dir) return true;
     const p = morphProgressAt(S.time);
     return S.morph.dir > 0 ? p >= 0.999 : p <= 0.001;
   }
 
-  // Rasterise the message with Canvas2D and turn the lit pixels into per-particle NDC targets.
-  // Every particle gets one glint of the sentence: the whole tree literally becomes the words.
   function buildMessageTargets() {
     const count = S.particleCount;
     if (!count) return null;
@@ -5304,12 +6250,9 @@ window.StarRunlogSources = {
 
     const narrow = W <= 720;
     const short = H < 580;
-    let fontSize = narrow
-      ? Math.max(36, Math.min(92, W * 0.172))
-      : Math.max(106, Math.min(170, W * 0.103));
+    let fontSize = narrow ? Math.max(36, Math.min(92, W * 0.172)) : Math.max(106, Math.min(170, W * 0.103));
     if (short) fontSize = Math.min(fontSize, H * 0.225);
     const maxLineW = W * (narrow ? 0.88 : 0.64);
-
     const setFont = () => { ctx.font = '700 ' + fontSize.toFixed(2) + 'px ' + MESSAGE_FONT; };
     setFont();
     let maxLine = Math.max.apply(null, MESSAGE_LINES.map((l) => ctx.measureText(l).width));
@@ -5319,13 +6262,11 @@ window.StarRunlogSources = {
       maxLine = Math.max.apply(null, MESSAGE_LINES.map((l) => ctx.measureText(l).width));
     }
     if (fontSize < 18) return null;
-
     const lineH = fontSize * 1.30;
     const cy = H * (short ? 0.535 : 0.505);
     const lineY = [cy - lineH * 0.5, cy + lineH * 0.5];
     ctx.fillStyle = '#ffffff';
     for (let i = 0; i < MESSAGE_LINES.length; i++) ctx.fillText(MESSAGE_LINES[i], W / 2, lineY[i]);
-
     const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
     const pts = [];
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
@@ -5351,12 +6292,10 @@ window.StarRunlogSources = {
       const j = Math.floor(rng() * (i + 1));
       const t = order[i]; order[i] = order[j]; order[j] = t;
     }
-
     const lin = (hex) => hexToLinear(hex);
     const warm = ['#ffe0a8', '#ffd18c', '#ffc47a', '#ffdb9f', '#ffedc8'].map(lin);
     const rose = ['#ffc7ac', '#ffa8ba', '#ff91b0', '#ffb8b0', '#ffb2c9'].map(lin);
     const cool = ['#9fe4ff', '#b6dcff', '#cfc0ff', '#b4f2e0', '#ffe0ee'].map(lin);
-
     const data = new Float32Array(count * 5);
     for (let i = 0; i < count; i++) {
       const pi = i < nPts ? order[i] : Math.floor(rng() * nPts);
@@ -5368,7 +6307,7 @@ window.StarRunlogSources = {
       const onName = py < cy;
       const r = rng();
       let c;
-      let hi = rng();
+      const hi = rng();
       if (onName) {
         c = r < 0.56 ? rose[Math.floor(hi * rose.length) % rose.length] : warm[Math.floor(hi * warm.length) % warm.length];
       } else if (r < 0.09) {
@@ -5389,326 +6328,61 @@ window.StarRunlogSources = {
     return data;
   }
 
-  function refreshMessageTargets() {
-    if (!S.renderer || !S.particleCount) return;
-    const data = buildMessageTargets();
-    if (data) S.renderer.uploadMorph(data);
-  }
+  /* ---------------------------- train point-cloud fallback ---------------------------- */
 
-  function setMessage(on, immediate) {
-    const formed = S.time >= S.formedAt || S.skippedIntro;
-    if (!formed) return false;
-    if (on === S.messageOn) return false;
-    const pNow = morphProgressAt(S.time);
-    S.messageOn = on;
-    if (on) {
-      S.morph = (immediate || S.reduced)
-        ? { from: -100, dur: 1, base: 1, dir: 0 }
-        : { from: S.time, dur: MORPH_IN * Math.max(0.35, 1 - pNow), base: pNow, dir: 1 };
-      if (el.message) el.message.textContent = MESSAGE_TEXT;
-    } else {
-      S.morph = (immediate || S.reduced)
-        ? { from: -100, dur: 1, base: 0, dir: 0 }
-        : { from: S.time, dur: MORPH_OUT * Math.max(0.35, pNow), base: pNow, dir: -1 };
-      if (el.message) el.message.textContent = '';
-    }
-    runLogOnClick(on);
-    updateStageClasses(true);
-    if (S.paused || S.capture || immediate || S.reduced) {
-      updateSway(0);
-      renderFrame(0);
-    }
-    return true;
-  }
-
-  function toggleMessage(immediate) {
-    const formed = S.time >= S.formedAt || S.skippedIntro;
-    if (!formed) return false;
-    if (S.reduced || immediate) return setMessage(!S.messageOn, true);
-    return setMessage(!S.messageOn, false);
-  }
-
-  /* ---------------------------- runtime log (translucent side record) ---------------------------- */
-
-  const RUNLOG_MAX_ROWS = 24;
-  const RUNLOG_PHASE_LABEL = { gathering: 'GATHERING', ready: 'READY', writing: 'WRITING', message: 'MESSAGE', returning: 'RETURNING' };
-  const RUNLOG_SOURCE = (typeof window !== 'undefined' && window.StarRunlogSources) || {};
-  const RL = {
-    run: 1,
-    phase: 'gathering',
-    entries: [],
-    history: [],
-    output: false,
-    autoScroll: true,
-    initDone: false,
-    gatherDone: false,
-    starDone: false,
-    treeDone: false,
-    skipDone: false,
-    click: false,
-    wordsDone: false,
-    returnDone: false
-  };
-
-  function runLogFormatRun(n) {
-    return 'RUN ' + String(n).padStart(2, '0');
-  }
-
-  function runLogTime(t) {
-    return (Math.round(Math.max(0, t) * 10) / 10).toFixed(1).padStart(4, '0');
-  }
-
-  function appendRunlogCode(codeEl, text) {
-    const lines = String(text || '').split('\n');
-    lines.forEach((line, idx) => {
-      const cut = line.indexOf('//');
-      if (cut >= 0) {
-        codeEl.appendChild(document.createTextNode(line.slice(0, cut)));
-        const comment = document.createElement('span');
-        comment.className = 'runlog-comment';
-        comment.textContent = line.slice(cut);
-        codeEl.appendChild(comment);
-      } else {
-        codeEl.appendChild(document.createTextNode(line));
+  // A minimal place-holder locomotive used only if src/train-layout.js is missing.
+  // The real, art-directed point cloud lives in src/train-layout.js.
+  function fallbackTrainPoints(count) {
+    const rng = mulberry32(0x71A1A5);
+    const pts = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const pick = rng();
+      let x, y, tone = 0;
+      if (pick < 0.34) { // boiler
+        x = 0.02 + rng() * 0.34; y = -0.045 + rng() * 0.13; tone = rng() < 0.14 ? 1 : 0;
+      } else if (pick < 0.56) { // cab
+        x = -0.38 + rng() * 0.31; y = -0.11 + rng() * 0.25; tone = 0;
+        if (x > -0.34 && x < -0.21 && y > 0.0 && y < 0.11) tone = 2;
+      } else if (pick < 0.66) { // chimney + dome
+        x = 0.14 + rng() * 0.10; y = 0.08 + rng() * 0.145; tone = rng() < 0.35 ? 1 : 0;
+      } else if (pick < 0.9) { // wheels
+        const w = [-0.26, -0.02, 0.22][Math.floor(rng() * 3)];
+        const a = rng() * TAU, rr = Math.sqrt(rng()) * 0.082;
+        x = w + Math.cos(a) * rr; y = -0.145 + Math.sin(a) * rr; tone = rng() < 0.5 ? 7 : 1;
+      } else { // cowcatcher / accents
+        x = 0.36 + rng() * 0.11; y = -0.18 + rng() * 0.19; tone = rng() < 0.5 ? 1 : 4;
       }
-      if (idx < lines.length - 1) codeEl.appendChild(document.createTextNode('\n'));
-    });
-  }
-
-  // Each event can carry a real source excerpt + a Chinese explanation (see src/runlog-sources.js).
-  function appendRunlogSource(row, src) {
-    if (!src || !src.code) return;
-    const block = document.createElement('div');
-    block.className = 'runlog-src';
-
-    const fileRow = document.createElement('div');
-    fileRow.className = 'runlog-file';
-    const fileTag = document.createElement('b');
-    fileTag.textContent = '源码节选';
-    const filePath = document.createElement('code');
-    filePath.textContent = src.file || '';
-    fileRow.append(fileTag, filePath);
-
-    const pre = document.createElement('pre');
-    pre.className = 'runlog-pre';
-    const codeEl = document.createElement('code');
-    appendRunlogCode(codeEl, src.code);
-    pre.appendChild(codeEl);
-
-    const explain = document.createElement('p');
-    explain.className = 'runlog-explain';
-    const explainTag = document.createElement('span');
-    explainTag.className = 'runlog-explain-tag';
-    explainTag.textContent = '中文解释';
-    explain.append(explainTag, document.createTextNode(src.explain || ''));
-
-    block.append(fileRow, pre, explain);
-    row.appendChild(block);
-  }
-
-  function runLogRender() {
-    if (!el.runlog || !el.runlogList) return;
-    const flow = el.runlogFlow;
-    const prevScroll = flow ? flow.scrollTop : 0;
-    const follow = RL.autoScroll;
-    if (el.runlogRun) el.runlogRun.textContent = runLogFormatRun(RL.run);
-    if (el.runlogState) el.runlogState.dataset.phase = RL.phase;
-    if (el.runlogStateText) el.runlogStateText.textContent = RUNLOG_PHASE_LABEL[RL.phase] || String(RL.phase).toUpperCase();
-
-    while (el.runlogList.firstChild) el.runlogList.removeChild(el.runlogList.firstChild);
-    const hiddenCount = Math.max(0, RL.entries.length - RUNLOG_MAX_ROWS);
-    const shown = hiddenCount ? RL.entries.slice(-RUNLOG_MAX_ROWS) : RL.entries;
-    if (hiddenCount) {
-      const more = document.createElement('li');
-      more.className = 'runlog-more';
-      more.textContent = '… 更早 ' + hiddenCount + ' 条记录';
-      el.runlogList.appendChild(more);
+      pts[i * 3] = x; pts[i * 3 + 1] = y; pts[i * 3 + 2] = tone;
     }
-    shown.forEach((entry, idx) => {
-      const row = document.createElement('li');
-      row.className = 'runlog-row' + (idx === shown.length - 1 ? ' is-new' : '');
-      row.dataset.tone = entry.tone || 'base';
-
-      const head = document.createElement('div');
-      head.className = 'runlog-rowhead';
-      const time = document.createElement('span');
-      time.className = 'runlog-time';
-      time.textContent = runLogTime(entry.t);
-      const label = document.createElement('span');
-      label.className = 'runlog-label';
-      label.textContent = entry.label;
-      const code = document.createElement('span');
-      code.className = 'runlog-code';
-      code.textContent = entry.code;
-      head.append(time, label, code);
-      row.appendChild(head);
-      appendRunlogSource(row, entry.src || RUNLOG_SOURCE[entry.code]);
-      el.runlogList.appendChild(row);
-    });
-
-    if (el.runlogOutput) {
-      el.runlogOutput.hidden = !RL.output;
-      if (RL.output && el.runlogOutputText) el.runlogOutputText.textContent = MESSAGE_TEXT;
-    }
-    if (el.runlogPast && el.runlogPastList) {
-      el.runlogPast.hidden = RL.history.length === 0;
-      while (el.runlogPastList.firstChild) el.runlogPastList.removeChild(el.runlogPastList.firstChild);
-      RL.history.slice(-2).forEach((h) => {
-        const row = document.createElement('li');
-        row.className = 'runlog-past-row';
-        const run = document.createElement('span');
-        run.className = 'runlog-past-run';
-        run.textContent = runLogFormatRun(h.run);
-        const sum = document.createElement('span');
-        sum.className = 'runlog-past-sum';
-        sum.textContent = h.summary;
-        row.append(run, sum);
-        el.runlogPastList.appendChild(row);
-      });
-    }
-
-    if (flow) {
-      if (follow) {
-        // Follow the newest card: if it fits, show it whole; if it is taller than the
-        // viewport of the log, align its header to the top so its event/source stay in context.
-        const rows = el.runlogList.querySelectorAll('.runlog-row');
-        const last = rows.length ? rows[rows.length - 1] : null;
-        const maxScroll = Math.max(0, flow.scrollHeight - flow.clientHeight);
-        if (last) {
-          const flowRect = flow.getBoundingClientRect();
-          const rowRect = last.getBoundingClientRect();
-          const rowTop = rowRect.top - flowRect.top + flow.scrollTop;
-          const want = rowRect.height > flow.clientHeight - 8 ? rowTop - 14 : maxScroll;
-          flow.scrollTop = Math.max(0, Math.min(maxScroll, want));
-        } else {
-          flow.scrollTop = 0;
-        }
-      } else {
-        flow.scrollTop = prevScroll;
+    return {
+      points: pts,
+      count,
+      meta: {
+        bbox: { minX: -0.5, maxX: 0.5, minY: -0.23, maxY: 0.23 },
+        anchors: {
+          chimneyTop: [0.22, 0.225],
+          headlamp: [0.36, 0.03],
+          cabWindow: [-0.28, 0.05],
+          wheels: [[-0.26, -0.145, 0.082], [-0.02, -0.145, 0.082], [0.22, -0.145, 0.082]]
+        },
+        fallback: true
       }
+    };
+  }
+
+  function buildTrainPoints(count) {
+    try {
+      if (window.StarTrainLayout && typeof window.StarTrainLayout.buildTrainPoints === 'function') {
+        const r = window.StarTrainLayout.buildTrainPoints({ count, seed: 20261225 });
+        if (r && r.points && r.points.length >= count * 3) return r;
+      }
+    } catch (err) {
+      console.warn('StarTrainLayout failed, using fallback:', err);
     }
-    RL.autoScroll = false;
+    return fallbackTrainPoints(count);
   }
 
-  function runLogSetPhase(phase) {
-    if (RL.phase === phase) return;
-    RL.phase = phase;
-    runLogRender();
-  }
-
-  function runLogAdd(code, label, t, tone) {
-    const src = RUNLOG_SOURCE[code] || null;
-    RL.entries.push({ code: code, label: label, t: Math.max(0, t), tone: tone || 'base', src: src });
-    RL.autoScroll = true;
-    runLogRender();
-  }
-
-  function runLogSummary() {
-    const milestone = { GATHER: '汇聚', TREE: '成树', WORDS: '成句', HOME: '归树' };
-    const seq = [];
-    for (const e of RL.entries) {
-      const label = milestone[e.code];
-      if (label && seq[seq.length - 1] !== label) seq.push(label);
-    }
-    if (!seq.length) return '开场';
-    if (seq.length > 4) return '…→' + seq.slice(-4).join('→');
-    return seq.join('→');
-  }
-
-  function runLogArchive() {
-    RL.history.push({ run: RL.run, summary: runLogSummary() });
-    RL.history = RL.history.slice(-2);
-    RL.run += 1;
-  }
-
-  function runLogClearCurrent() {
-    RL.entries = [];
-    RL.output = false;
-    RL.initDone = false;
-    RL.gatherDone = false;
-    RL.starDone = false;
-    RL.treeDone = false;
-    RL.skipDone = false;
-    RL.click = false;
-    RL.wordsDone = false;
-    RL.returnDone = false;
-    RL.phase = 'gathering';
-    RL.autoScroll = true;
-    runLogRender();
-  }
-
-  // A click on the formed tree starts (on=true) or reverses (on=false) the star-written message.
-  function runLogOnClick(on) {
-    const t = S.time;
-    runLogSetPhase(on ? 'writing' : 'returning');
-    runLogAdd('TAP', '轻点画面', t, 'rose');
-    if (on) {
-      runLogAdd('WRITE', '星光成句', t, 'rose');
-      RL.click = true;
-      RL.wordsDone = false;
-      RL.returnDone = false;
-    } else {
-      runLogAdd('BACK', '星光归树', t, 'rose');
-      RL.click = false;
-      RL.returnDone = false;
-    }
-  }
-
-  // Called from renderFrame so capture/seek/reduced states reconstruct a consistent log too.
-  function syncRunLog() {
-    if (!el.runlog) return;
-    const t = S.time;
-    const p = S.messageProgress;
-    const skipIntro = S.reduced && S.skippedIntro;
-    if (skipIntro) {
-      if (!RL.skipDone) {
-        runLogAdd('INIT', '星尘苏醒', 0, 'base');
-        runLogAdd('SKIP', '减少动态', 0, 'cool');
-        RL.skipDone = true;
-      }
-      if (t >= S.formedAt && !RL.treeDone) {
-        runLogAdd('TREE', '圣诞树成树', S.formedAt, 'warm');
-        RL.treeDone = true;
-      }
-    } else {
-      if (t >= 0.10 && !RL.initDone) { runLogAdd('INIT', '星尘苏醒', 0, 'base'); RL.initDone = true; }
-      if (t >= 0.70 && !RL.gatherDone) { runLogAdd('GATHER', '星光汇聚', 0.70, 'base'); RL.gatherDone = true; }
-      if (t >= S.starFormAt && !RL.starDone) {
-        runLogAdd('STAR', '树顶星点亮', S.starFormAt, 'warm');
-        RL.starDone = true;
-      }
-      if (t >= S.formedAt && !RL.treeDone) {
-        runLogAdd('TREE', '圣诞树成树', S.formedAt, 'warm');
-        RL.treeDone = true;
-      }
-    }
-    if (RL.treeDone && RL.phase === 'gathering') runLogSetPhase('ready');
-
-    if (S.messageOn) {
-      if (!RL.click) {
-        // Capture / forced states may enter the message without a pointer event: synthesize the click.
-        const synthT = Math.max(0.1, Math.min(t, Math.max(S.formedAt, t - 2.7)));
-        runLogSetPhase('writing');
-        runLogAdd('TAP', '轻点画面', synthT, 'rose');
-        runLogAdd('WRITE', '星光成句', synthT, 'rose');
-        RL.click = true;
-        RL.wordsDone = false;
-        RL.returnDone = false;
-      }
-      if (p >= 0.999 && !RL.wordsDone) {
-        RL.wordsDone = true;
-        RL.output = true;
-        runLogSetPhase('message');
-        runLogAdd('WORDS', '成句完成', t, 'done');
-      }
-    } else if (RL.phase === 'returning' && !RL.returnDone && p <= 0.001) {
-      RL.returnDone = true;
-      runLogSetPhase('ready');
-      runLogAdd('HOME', '圣诞树归来', t, 'cool');
-    }
-  }
-
-  /* ---------------------------- layout + extra particles ---------------------------- */
+  /* ---------------------------- layout + particle data ---------------------------- */
 
   function chooseDensity() {
     if (DENSITY_OVERRIDE != null) return DENSITY_OVERRIDE;
@@ -5729,22 +6403,15 @@ window.StarRunlogSources = {
     const layout = window.StarTreeLayout.build({ density, seed });
     const buildMs = performance.now() - t0;
     const meta = layout.meta || {};
-    S.starFormAt = meta.starFormAt != null ? meta.starFormAt : STAR_FORM_FALLBACK;
-    S.introDuration = meta.introDuration != null ? meta.introDuration : INTRO_END_FALLBACK;
-    // Let the ignition flash breathe before the subtitle / hint / captions fade in.
-    S.formedAt = S.introDuration + 0.35;
     S.starWorld = Array.isArray(meta.starCenter) ? meta.starCenter.slice() : [0, STAR_Y_FALLBACK, 0];
 
     const rng = mulberry32(0x5EEDC0DE);
     const extras = [];
     const counts = {};
-    function bump(kind, n) {
-      counts[kind] = (counts[kind] || 0) + n;
-    }
+    function bump(kind, n) { counts[kind] = (counts[kind] || 0) + n; }
 
-    // --- ground snow sparkles (ice, warm gold and a few candy tints) ---
-    const fit0 = S.fit;
-    const aspect0 = S.aspect;
+    // ground snow sparkles (ice, warm gold and a few candy tints)
+    const fit0 = S.fit, aspect0 = S.aspect;
     const maxGroundX = Math.min(4.2, 0.92 * (CAM_Z * TAN_HALF * aspect0) / Math.max(0.4, fit0));
     const nGround = Math.round(430 * density);
     for (let i = 0; i < nGround; i++) {
@@ -5755,27 +6422,20 @@ window.StarRunlogSources = {
       const nearCenter = 1 - Math.min(1, Math.abs(x) / maxGroundX);
       let col;
       const r = rng();
-      if (r < 0.34 + 0.26 * nearCenter) col = pickColor(LIN.ground, 2 + Math.floor(rng() * 2)); // warm
-      else col = pickColor(LIN.ground, Math.floor(rng() * 2)); // cool/white
+      if (r < 0.34 + 0.26 * nearCenter) col = pickColor(LIN.ground, 2 + Math.floor(rng() * 2));
+      else col = pickColor(LIN.ground, Math.floor(rng() * 2));
       if (rng() < 0.12) col = rng() < 0.5 ? LIN.ground[4] : LIN.ground[5];
       const size = (0.0105 + Math.pow(rng(), 1.7) * 0.022) * (rng() < 0.08 ? 1.8 : 1);
       extras.push({
         target: [x, y, z],
         start: [(rng() * 2 - 1) * 1.12, (rng() * 2 - 1) * 1.12],
-        color: col,
-        size,
-        delay: 0.95 + rng() * 3.9,
-        dur: 1.15 + rng() * 1.15,
-        phase: rng() * Math.PI * 2,
-        twinkle: 0.42 + rng() * 0.58,
-        kind: KINDS.GROUND,
-        seed: rng(),
-        swirl: 0.16 + rng() * 0.66,
-        arc: 0
+        color: col, size,
+        phase: rng() * TAU, twinkle: 0.42 + rng() * 0.58,
+        kind: KINDS.GROUND, seed: rng()
       });
     }
 
-    // --- ambient drifting stardust around the tree ---
+    // ambient drifting stardust around the tree
     const nDust = Math.round(96 * density);
     for (let i = 0; i < nDust; i++) {
       extras.push({
@@ -5783,71 +6443,107 @@ window.StarRunlogSources = {
         start: [(rng() * 2 - 1) * 1.12, (rng() * 2 - 1) * 1.12],
         color: pickColor(LIN.dust, rng()),
         size: rng() < 0.14 ? 0.052 + rng() * 0.038 : 0.016 + Math.pow(rng(), 1.5) * 0.032,
-        delay: 0.15 + rng() * 2.4,
-        dur: 1.5 + rng() * 1.3,
-        phase: rng() * Math.PI * 2,
-        twinkle: 0.42 + rng() * 0.58,
-        kind: KINDS.DUST,
-        seed: rng(),
-        swirl: 0.28 + rng() * 0.62,
-        arc: 0
+        phase: rng() * TAU, twinkle: 0.42 + rng() * 0.58,
+        kind: KINDS.DUST, seed: rng()
       });
     }
 
-    // --- broad star halos (in addition to the layout's own halos) ---
-    // They fade in at the star position instead of flying across the scene as big blobs.
+    // broad star halos; their train/trail positions are ordinary, but in the tree they sit at the topper
     const starNdc = projectTreePoint(S.starWorld);
-    const starHaloSpecs = [
-      { off: 0, size: 0.72, color: LIN.starWarm, delay: S.starFormAt - 0.62, dur: 0.62, twinkle: 0.16 },
-      { off: 0, size: 1.10, color: LIN.starGold, delay: S.starFormAt - 0.56, dur: 0.60, twinkle: 0.12 }
+    const haloSpecs = [
+      { size: 0.72, color: LIN.starWarm, twinkle: 0.16 },
+      { size: 1.10, color: LIN.starGold, twinkle: 0.12 }
     ];
-    for (const h of starHaloSpecs) {
+    for (const h of haloSpecs) {
       extras.push({
         target: [S.starWorld[0], S.starWorld[1], 0.04],
         start: [starNdc.ndcX + (rng() - 0.5) * 0.06, starNdc.ndcY + (rng() - 0.5) * 0.06],
-        color: h.color,
-        size: h.size,
-        delay: h.delay,
-        dur: h.dur,
-        phase: rng() * Math.PI * 2,
-        twinkle: h.twinkle,
-        kind: KINDS.HALO,
-        seed: rng(),
-        swirl: 0.3 + rng() * 0.3,
-        arc: 0
+        color: h.color, size: h.size,
+        phase: rng() * TAU, twinkle: h.twinkle,
+        kind: KINDS.HALO, seed: rng()
       });
     }
 
-    // --- interleave layout + extras into one attribute buffer (17 floats / particle) ---
     const total = layout.count + extras.length;
-    const data = new Float32Array(total * 17);
-    let w = 0;
-    function write(target, start, color, size, delay, dur, phase, twinkle, kind, seed, swirl, arc) {
-      data[w++] = target[0]; data[w++] = target[1]; data[w++] = target[2];
-      data[w++] = start[0]; data[w++] = start[1];
-      data[w++] = color[0]; data[w++] = color[1]; data[w++] = color[2];
-      data[w++] = size;
-      data[w++] = delay; data[w++] = dur;
-      data[w++] = phase; data[w++] = twinkle;
-      data[w++] = kind; data[w++] = seed;
-      data[w++] = swirl; data[w++] = arc;
+    const train = buildTrainPoints(total);
+    S.trainMeta = train.meta || null;
+
+    // --- roles: 55% of the starlight peels off the moving train into the spiral trail ---
+    const roleRng = mulberry32(0xA11CE5);
+    const peeled = new Uint8Array(total);
+    const rail = new Uint8Array(total);
+    const railSide = new Float32Array(total);
+    const qs = new Float32Array(total);
+    const peels = new Float32Array(total);
+    const tones = new Uint8Array(total);
+    const trainLocal = new Float32Array(total * 2);
+    let railCount = 0;
+    for (let i = 0; i < total; i++) {
+      const lx = train.points[i * 3], ly = train.points[i * 3 + 1];
+      trainLocal[i * 2] = lx;
+      trainLocal[i * 2 + 1] = ly;
+      let tone = Math.max(0, Math.min(7, Math.round(train.points[i * 3 + 2] || 0)));
+      const targetY = i < layout.count ? layout.target[i * 3 + 1] : extras[i - layout.count].target[1];
+      const h = clamp((targetY + 2.5) / 5.12, 0, 1);
+      if (roleRng() < PEEL_FRAC) {
+        peeled[i] = 1;
+        let q;
+        if (roleRng() < 0.20) {
+          rail[i] = 1;
+          railSide[i] = (railCount % 2 === 0) ? -1 : 1;
+          railCount++;
+          q = 0.012 + roleRng() * 0.88;
+          tone = (railCount % 6 === 0) ? 9 : 8;
+        } else {
+          q = clamp(0.012 + 0.90 * (0.68 * roleRng() + 0.32 * h) + (roleRng() - 0.5) * 0.05, 0.008, 0.93);
+        }
+        qs[i] = q;
+        peels[i] = clamp(q + 0.005 + roleRng() * 0.028, 0.012, 0.944);
+        tones[i] = tone;
+      } else {
+        peels[i] = 2.0;
+        tones[i] = tone;
+      }
     }
 
+    // --- static particle buffer: 18 floats / particle ---
+    // [start2, trainLocal2, treeTarget3, treeColor3, size, phase, seed, twinkle, arc, kindTone, peel, trailDepth]
+    const staticData = new Float32Array(total * 18);
+    const sl = (v) => clamp(v, -1.6, 1.6);
+    function writeStatic(i, target, start, color, size, phase, seedV, twinkle, arc, kind, tone, peel, depth) {
+      const o = i * 18;
+      staticData[o] = sl(start[0]); staticData[o + 1] = sl(start[1]);
+      staticData[o + 2] = trainLocal[i * 2]; staticData[o + 3] = trainLocal[i * 2 + 1];
+      staticData[o + 4] = target[0]; staticData[o + 5] = target[1]; staticData[o + 6] = target[2];
+      staticData[o + 7] = color[0]; staticData[o + 8] = color[1]; staticData[o + 9] = color[2];
+      staticData[o + 10] = size;
+      staticData[o + 11] = phase;
+      staticData[o + 12] = seedV;
+      staticData[o + 13] = twinkle;
+      staticData[o + 14] = arc || 0;
+      staticData[o + 15] = kind + 16 * tone;
+      staticData[o + 16] = peel;
+      staticData[o + 17] = depth || 0;
+    }
     for (let i = 0; i < layout.count; i++) {
       const j = i * 3;
       const k = Math.round(layout.kind[i]);
       bump(k, 1);
-      write(
+      const depth = peeled[i] ? Math.cos(TAU * 4 * qs[i]) : 0;
+      writeStatic(i,
         [layout.target[j], layout.target[j + 1], layout.target[j + 2]],
         [layout.start[i * 2], layout.start[i * 2 + 1]],
         [srgbToLinear(layout.color[j]), srgbToLinear(layout.color[j + 1]), srgbToLinear(layout.color[j + 2])],
-        layout.size[i], layout.delay[i], layout.dur[i], layout.phase[i], layout.twinkle[i],
-        k, layout.seed[i], layout.swirl[i], layout.arc ? layout.arc[i] : 0
+        layout.size[i], layout.phase[i], layout.seed[i], layout.twinkle[i], layout.arc ? layout.arc[i] : 0,
+        k, tones[i], peels[i], depth
       );
     }
-    for (const p of extras) {
+    for (let e = 0; e < extras.length; e++) {
+      const i = layout.count + e;
+      const p = extras[e];
       bump(p.kind, 1);
-      write(p.target, p.start, p.color, p.size, p.delay, p.dur, p.phase, p.twinkle, p.kind, p.seed, p.swirl, p.arc);
+      const depth = peeled[i] ? Math.cos(TAU * 4 * qs[i]) : 0;
+      writeStatic(i, p.target, p.start, p.color, p.size, p.phase, p.seed, p.twinkle, 0, p.kind, tones[i], peels[i], depth);
     }
 
     // --- snow buffer (10 floats / flake) ---
@@ -5868,44 +6564,101 @@ window.StarRunlogSources = {
       snowData[sw++] = col[2] * 0.92;
       snowData[sw++] = size;
       snowData[sw++] = rng();
-      snowData[sw++] = rng() * Math.PI * 2;
+      snowData[sw++] = rng() * TAU;
       snowData[sw++] = 0.35 + rng() * 0.55;
       snowData[sw++] = opacity;
     }
 
+    S.staticData = staticData;
+    S.trainLocal = trainLocal;
+    S.roles = { peeled, rail, railSide, q: qs, peel: peels, tone: tones };
     S.counts = counts;
     S.particleCount = total;
     S.snowCount = snowN;
-    S.layoutStats = { buildMs, density, meta };
-    return { data, total, snowData, snowN };
+    S.layoutStats = { buildMs, density, meta, trainMeta: S.trainMeta };
+    return { staticData, total, snowData, snowN };
   }
 
-  /* ---------------------------- timeline state ---------------------------- */
+  /* ---------------------------- dynamic buffers (trail / peel / text) ---------------------------- */
 
-  function burstCurve(dt) {
-    if (!(dt >= 0) || dt > BURST_DURATION) return 0;
-    const x = dt / BURST_DURATION;
-    if (x < 0.24) {
-      const u = x / 0.24;
-      return 1 - Math.pow(1 - u, 3);
+  function buildDynamic() {
+    const count = S.particleCount;
+    const m = S.metrics;
+    if (!count || !m || !S.roles || !S.staticData) return null;
+    const data = new Float32Array(count * 9);
+    const roles = S.roles;
+    const sd = S.staticData;
+    const text = S.textTargets;
+    for (let i = 0; i < count; i++) {
+      const o = i * 9;
+      if (roles.peeled[i]) {
+        const q = roles.q[i];
+        const base = helixPoint(q, m);
+        const a = helixPoint(Math.max(0, q - 0.004), m);
+        const b = helixPoint(Math.min(1, q + 0.004), m);
+        let tx = b.x - a.x, ty = b.y - a.y;
+        const tl = Math.hypot(tx, ty) || 1;
+        tx /= tl; ty /= tl;
+        const nx = -ty, ny = tx;
+        const seed = sd[i * 18 + 12];
+        let offN = 0, offT = 0, extraY = 0;
+        if (roles.rail[i]) {
+          offN = roles.railSide[i] * 0.052 + (fract(seed * 7.3) - 0.5) * 0.008;
+          offT = (fract(seed * 3.1) - 0.5) * 0.006;
+        } else {
+          const width = 0.028 + 0.055 * fract(seed * 5.7);
+          offN = (fract(seed * 11.3) - 0.5) * 2 * width;
+          offT = (fract(seed * 4.1) - 0.5) * 0.018;
+          extraY = (fract(seed * 9.1) - 0.5) * 0.026;
+        }
+        data[o] = base.x + nx * offN + tx * offT;
+        data[o + 1] = base.y + ny * offN + ty * offT + extraY;
+
+        const pose = poseAt(roles.peel[i], m);
+        const lx = S.trainLocal[i * 2], ly = S.trainLocal[i * 2 + 1];
+        data[o + 2] = pose.x + (pose.cos * lx - pose.sin * ly) * pose.scale;
+        data[o + 3] = pose.y + (pose.sin * lx + pose.cos * ly) * pose.scale;
+      }
+      if (text) {
+        data[o + 4] = text[i * 5];
+        data[o + 5] = text[i * 5 + 1];
+        data[o + 6] = text[i * 5 + 2];
+        data[o + 7] = text[i * 5 + 3];
+        data[o + 8] = text[i * 5 + 4];
+      }
     }
-    const u = (x - 0.24) / 0.76;
-    return 1 - (u * u * u * (u * (u * 6 - 15) + 10));
+    S.dynData = data;
+    return data;
   }
 
-  function burstEnvNow() {
-    return burstCurve(S.time - S.burstStart);
+  function refreshDynamic() {
+    const data = buildDynamic();
+    if (data && S.renderer) S.renderer.uploadDynamic(data, S.particleCount);
   }
 
-  function isBurstActive() {
-    const dt = S.time - S.burstStart;
-    return dt >= 0 && dt < BURST_DURATION;
+  function refreshMessageTargets() {
+    buildMessageTargets();
+    refreshDynamic();
+  }
+
+  /* ---------------------------- timeline / stage ---------------------------- */
+
+  function phaseKey(t) {
+    if (S.skippedIntro || t >= TL.formedAt) return 'tree';
+    if (t >= TL.bloomStart) return 'bloom';
+    if (t >= TL.burstStart) return 'burst';
+    if (t >= CLIMB_END) return 'apex';
+    if (t >= TL.climbStart) return 'climb';
+    if (t >= TL.whistle) return 'whistle';
+    if (t >= TL.formStart) return 'forming';
+    return 'dust';
   }
 
   function updateStageClasses(force) {
-    // Hero/kicker stay awake once revealed, so replaying never blinks the greeting away.
-    const awake = S.awake || S.skippedIntro || S.time >= 0.1;
-    const formed = S.skippedIntro || S.time >= S.formedAt;
+    const t = S.time;
+    const stage = phaseKey(t);
+    const awake = S.skippedIntro || t >= 0.10;
+    const formed = S.skippedIntro || t >= TL.formedAt;
     if (force || awake !== S.awake) {
       S.awake = awake;
       el.app.classList.toggle('is-awake', awake);
@@ -5914,13 +6667,19 @@ window.StarRunlogSources = {
       S.formed = formed;
       el.app.classList.toggle('is-formed', formed);
     }
-    const message = formed && S.messageOn;
-    if (force || message !== S.messageShown) {
-      S.messageShown = message;
-      el.app.classList.toggle('is-message', message);
+    if (S.stage !== stage) {
+      S.stage = stage;
+      el.app.dataset.stage = stage;
     }
-    const stage = message ? 'message' : (formed ? 'formed' : (awake ? 'gather' : 'dormant'));
-    if (el.app.dataset.stage !== stage) el.app.dataset.stage = stage;
+    if (S.stageLabel !== stage) {
+      S.stageLabel = stage;
+      if (el.hintJourneyText) el.hintJourneyText.textContent = STAGE_LABEL[stage] || STAGE_LABEL.forming;
+    }
+    if (force || S.messageOn !== S.messageClass) {
+      S.messageClass = S.messageOn;
+      el.app.classList.toggle('is-message', !!S.messageOn);
+    }
+    el.app.classList.toggle('is-whistle', (stage === 'whistle' || stage === 'apex') && !S.soundOn);
   }
 
   function updateSway(dt) {
@@ -5945,24 +6704,118 @@ window.StarRunlogSources = {
     S.mouseStrength += (targetMouse - S.mouseStrength) * (1 - Math.exp(-Math.max(0.0001, dt) * 5.0));
   }
 
+  /* ---------------------------- sound (optional, synthesized) ---------------------------- */
+
+  function resetAudioFlags(t) {
+    S.audioFlags.whistle = t >= TL.climbStart;
+    S.audioFlags.apex = t >= TL.burstStart;
+    S.audioFlags.burst = t >= TL.burstStart + 0.5;
+    S.audioFlags.tree = t >= TL.formedAt;
+    S.audioFlags.lastBeat = t >= TL.climbStart ? Math.floor((t - TL.climbStart) / 0.27) : -1;
+  }
+
+  function updateSoundButton() {
+    if (!el.btnSound) return;
+    el.btnSound.classList.toggle('is-on', !!S.soundOn);
+    el.app.classList.toggle('is-sound-on', !!S.soundOn);
+    el.btnSound.setAttribute('aria-pressed', S.soundOn ? 'true' : 'false');
+    el.btnSound.setAttribute('aria-label', S.soundOn ? '关闭声音（鸣笛）' : '开启声音（鸣笛）');
+    el.btnSound.title = S.soundOn ? '关闭声音 (M)' : '开启声音 (M)';
+  }
+
+  function toggleSound() {
+    const A = window.StarTrainAudio;
+    if (!A) return false;
+    const next = !S.soundOn;
+    const ok = A.setEnabled(next);
+    S.soundOn = !!ok;
+    if (S.soundOn) {
+      resetAudioFlags(S.time);
+      if (S.stage === 'whistle' || S.stage === 'forming') A.whistle(0.9);
+      else if (S.stage === 'climb' || S.stage === 'apex') A.chug(0.9);
+      else A.clickChime();
+    }
+    updateSoundButton();
+    updateStageClasses(true);
+    return S.soundOn;
+  }
+
+  function updateAudio(t, stage) {
+    if (!S.soundOn || S.capture || S.reduced || S.paused) return;
+    const A = window.StarTrainAudio;
+    if (!A) return;
+    const F = S.audioFlags;
+    if (stage === 'whistle' && !F.whistle) { F.whistle = true; A.whistle(1.0); }
+    if (t >= CLIMB_END - 0.18 && !F.apex) { F.apex = true; A.whistle(0.78); }
+    if (t >= TL.burstStart && !F.burst) { F.burst = true; A.burst(); }
+    if (t >= TL.formedAt && !F.tree) { F.tree = true; A.tree(); }
+    if (t >= TL.climbStart && t < CLIMB_END) {
+      const beat = Math.floor((t - TL.climbStart) / 0.27);
+      if (beat !== F.lastBeat) {
+        F.lastBeat = beat;
+        A.chug(0.62 + 0.24 * (0.5 + 0.5 * Math.sin(beat * 0.7)));
+      }
+    }
+  }
+
+  /* ---------------------------- message actions ---------------------------- */
+
+  function setMessage(on, immediate) {
+    const formed = S.time >= TL.formedAt || S.skippedIntro;
+    if (!formed) return false;
+    if (on === S.messageOn) return false;
+    const pNow = morphProgressAt(S.time);
+    // While paused or capturing, time does not advance: toggle instantly so a click still works.
+    const instant = immediate || S.reduced || S.paused || S.capture;
+    S.messageOn = on;
+    if (on) {
+      S.morph = instant
+        ? { from: -100, dur: 1, base: 1, dir: 0 }
+        : { from: S.time, dur: MORPH_IN * Math.max(0.35, 1 - pNow), base: pNow, dir: 1 };
+      if (el.message) el.message.textContent = MESSAGE_TEXT;
+    } else {
+      S.morph = instant
+        ? { from: -100, dur: 1, base: 0, dir: 0 }
+        : { from: S.time, dur: MORPH_OUT * Math.max(0.35, pNow), base: pNow, dir: -1 };
+      if (el.message) el.message.textContent = '';
+    }
+    updateStageClasses(true);
+    if (instant) {
+      updateSway(0);
+      renderFrame(0);
+    }
+    return true;
+  }
+
+  function toggleMessage(immediate) {
+    const formed = S.time >= TL.formedAt || S.skippedIntro;
+    if (!formed) return false;
+    if (S.reduced || immediate) return setMessage(!S.messageOn, true);
+    return setMessage(!S.messageOn, false);
+  }
+
   /* ---------------------------- render ---------------------------- */
 
   function renderFrame(dt) {
-    if (!S.renderer) return;
+    if (!S.renderer || !S.metrics) return;
     const t = S.time;
-    S.starFlash = Math.exp(-Math.pow((t - (S.starFormAt + 0.10)) / 0.40, 2));
-    S.burstEnv = burstEnvNow();
-
+    const m = S.metrics;
+    S.starFlash = Math.exp(-Math.pow((t - (TL.starFormAt + 0.10)) / 0.40, 2));
     const starPos = projectTreePoint(S.starWorld);
     S.starScreen = { x: starPos.screenX, y: starPos.screenY };
-
     S.messageProgress = morphProgressAt(t);
-    syncRunLog();
-    const introTrail = !S.reduced && t > 0.32 && t < S.introDuration + 0.45;
-    const burstTrail = !S.reduced && S.burstStart > -50 && (t - S.burstStart) >= 0 && (t - S.burstStart) < BURST_DURATION;
+
+    const c = S.skippedIntro ? 1 : climbAt(t);
+    const pose = poseAt(c, m);
+    const apexPose = poseAt(1, m);
+    const anchorInfo = anchorsScreen(pose, m);
+    const sp = anchorInfo.pose;
+    const apexScreen = poseToScreen(apexPose, m);
+
+    const trainGhosts = !S.reduced && !S.capture && S.messageProgress < 0.001 && t > 0.30 && t < TL.formedAt + 0.12;
     const morphTrail = !S.reduced && S.messageProgress > 0.001 && S.messageProgress < 0.999;
-    const ghostScale = TUNE.ghostScale * (morphTrail ? 0.9 : 1.0);
-    const ghosts = (introTrail || burstTrail || morphTrail) && ghostScale > 0
+    const ghostScale = TUNE.ghostScale;
+    const ghosts = (trainGhosts || morphTrail) && ghostScale > 0
       ? [
           { dt: 0.56, alpha: 0.085 * ghostScale }, { dt: 0.43, alpha: 0.125 * ghostScale }, { dt: 0.30, alpha: 0.18 * ghostScale },
           { dt: 0.19, alpha: 0.25 * ghostScale }, { dt: 0.08, alpha: 0.34 * ghostScale }
@@ -5981,8 +6834,7 @@ window.StarRunlogSources = {
       mouseX: pointerLive ? S.pointer.nx : 9,
       mouseY: pointerLive ? S.pointer.ny : 9,
       mouseStrength: S.mouseStrength,
-      burstStart: S.burstStart,
-      starFormAt: S.starFormAt,
+      starFormAt: TL.starFormAt,
       morphFrom: S.morph.from,
       morphDur: S.morph.dur,
       morphBase: S.morph.base,
@@ -5997,11 +6849,28 @@ window.StarRunlogSources = {
       bgGain: TUNE.bgGain,
       saturation: TUNE.saturation,
       bloomThreshold: TUNE.threshold,
-      bloomKnee: TUNE.knee
+      bloomKnee: TUNE.knee,
+      climbStart: TL.climbStart,
+      climbDur: TL.climbDur,
+      burstStart: TL.burstStart,
+      burstDur: TL.burstDur,
+      bloomStart: TL.bloomStart,
+      bloomDur: TL.bloomDur,
+      train: { x: pose.x, y: pose.y, cos: pose.cos, sin: pose.sin, scale: pose.scale, px: pose.px, dim: pose.dim },
+      apex: { x: apexPose.x, y: apexPose.y, cos: apexPose.cos, sin: apexPose.sin, scale: apexPose.scale }
     };
     S.renderer.render(params);
 
     if (S.overlay) {
+      const trainActive = !S.reduced && t < TL.bloomStart + 0.35;
+      const formPts = [];
+      if (c > 0.0005) {
+        const N = 72;
+        for (let k = 0; k <= N; k++) {
+          const hp = helixPoint(c * k / N, m);
+          formPts.push([hp.x * m.unit + m.W / 2, m.H / 2 - hp.y * m.unit]);
+        }
+      }
       S.overlay.draw({
         time: t,
         paused: S.paused,
@@ -6009,13 +6878,41 @@ window.StarRunlogSources = {
         reduced: S.reduced,
         starX: starPos.screenX,
         starY: starPos.screenY,
-        starFormAt: S.starFormAt,
-        burstEnv: S.burstEnv,
+        starFormAt: TL.starFormAt,
+        burstEnv: 0,
         messageProgress: S.messageProgress,
         messageOn: S.messageOn,
-        pointerActive: S.pointer.active && !S.reduced && !S.paused && !S.messageOn,
+        pointerActive: pointerLive || (S.pointer.active && !S.reduced && !S.paused && !S.messageOn && S.formed),
         pointerX: S.pointer.x,
-        pointerY: S.pointer.y
+        pointerY: S.pointer.y,
+        train: {
+          active: trainActive,
+          visible: trainActive && t >= 1.9,
+          stage: S.stage,
+          time: t,
+          climb: c,
+          burst: clamp((t - TL.burstStart) / TL.burstDur, 0, 1),
+          bloom: clamp((t - TL.bloomStart) / TL.bloomDur, 0, 1),
+          x: sp.x, y: sp.y, angle: sp.angle, scalePx: sp.scalePx, depth: pose.depth, dim: pose.dim,
+          headlamp: anchorInfo.headlamp,
+          chimney: anchorInfo.chimney,
+          cabWindow: anchorInfo.cabWindow,
+          forward: sp.angle,
+          apex: { x: apexScreen.x, y: apexScreen.y },
+          base: { x: (m.W / 2), y: m.H / 2 - helixPoint(0, m).y * m.unit },
+          top: { x: apexScreen.x, y: apexScreen.y },
+          baseRadiusPx: m.Rpx,
+          path: formPts,
+          climbStart: TL.climbStart,
+          climbEnd: CLIMB_END,
+          whistleAt: TL.whistle,
+          apexAt: CLIMB_END,
+          burstAt: TL.burstStart,
+          bloomStart: TL.bloomStart,
+          formStart: TL.formStart,
+          formedAt: TL.formedAt,
+          trainWidthPx: m.trainWidthPx
+        }
       }, dt);
     }
   }
@@ -6024,15 +6921,23 @@ window.StarRunlogSources = {
 
   let spinTimer = 0;
 
+  function resetPointer() {
+    S.pointer.trailX = 0;
+    S.pointer.trailY = 0;
+    S.pointer.trailT = 0;
+    S.pointer.active = false;
+  }
+
+  function resetAudioState(t) {
+    resetAudioFlags(t);
+  }
+
   function replay(fromButton) {
-    runLogArchive();
-    runLogClearCurrent();
     S.time = 0;
     S.paused = false;
     S.playing = true;
     S.capture = false;
     S.skippedIntro = false;
-    S.burstStart = -100;
     S.morphScrim = false;
     el.app.classList.remove('is-morphing');
     S.messageOn = false;
@@ -6041,14 +6946,13 @@ window.StarRunlogSources = {
     S.morph = { from: -100, dur: 1, base: 0, dir: 0 };
     el.app.classList.remove('is-message');
     if (el.message) el.message.textContent = '';
-    S.pointer.trailX = 0;
-    S.pointer.trailY = 0;
+    resetPointer();
+    resetAudioState(0);
     if (S.overlay) S.overlay.clear();
     if (S.reduced) {
-      // Respect reduced-motion on explicit replay too: return to the formed tree
-      // immediately, with only a small starlight glint at the topper as feedback.
       S.skippedIntro = true;
-      S.time = S.formedAt + 0.9;
+      S.time = TL.formedAt + 0.9;
+      resetAudioState(S.time);
       updateStageClasses(true);
       updateSway(0);
       renderFrame(0);
@@ -6082,7 +6986,6 @@ window.StarRunlogSources = {
     S.playing = false;
     S.capture = true;
     S.skippedIntro = false;
-    S.burstStart = -100;
     S.morphScrim = false;
     el.app.classList.remove('is-morphing');
     S.messageOn = false;
@@ -6091,8 +6994,8 @@ window.StarRunlogSources = {
     S.morph = { from: -100, dur: 1, base: 0, dir: 0 };
     el.app.classList.remove('is-message');
     if (el.message) el.message.textContent = '';
-    runLogClearCurrent();
     S.pointer.active = false;
+    resetAudioState(S.time);
     if (S.overlay) S.overlay.clear();
     updateStageClasses(true);
     updateSway(0);
@@ -6105,7 +7008,6 @@ window.StarRunlogSources = {
     S.playing = false;
     return getState();
   }
-
   function resume() {
     S.paused = false;
     S.playing = true;
@@ -6115,52 +7017,52 @@ window.StarRunlogSources = {
   }
 
   function getState() {
+    const t = S.time;
+    const climb = S.skippedIntro ? 1 : climbAt(t);
+    const pose = S.metrics ? poseAt(climb, S.metrics) : null;
     return {
       ready: S.ready,
-      time: +S.time.toFixed(3),
+      time: +t.toFixed(3),
       paused: S.paused,
       playing: S.playing,
+      capture: S.capture,
+      reduced: S.reduced,
+      skippedIntro: S.skippedIntro,
       awake: S.awake,
       formed: S.formed,
-      message: { on: !!S.messageOn, progress: +morphProgressAt(S.time).toFixed(3), morphing: !morphStable(), text: MESSAGE_TEXT },
-      runlog: {
-        run: RL.run,
-        phase: RL.phase,
-        output: RL.output,
-        entries: RL.entries.map((e) => ({ code: e.code, label: e.label, t: +e.t.toFixed(2), source: e.src ? e.src.file : null, hasExplain: !!(e.src && e.src.explain) })),
-        sourceCount: Object.keys(RUNLOG_SOURCE).length,
-        history: RL.history.map((h) => ({ run: h.run, summary: h.summary }))
-      },
-      capture: S.capture,
-      skippedIntro: S.skippedIntro,
-      starFormAt: S.starFormAt,
-      introDuration: S.introDuration,
-      formedAt: S.formedAt,
-      burstStart: S.burstStart,
-      burstActive: false,
-      burstEnv: 0,
-      particles: S.particleCount,
-      snow: S.snowCount,
-      counts: S.counts ? Object.assign({}, S.counts) : null,
-      dpr: +S.dpr.toFixed(2),
-      viewport: [S.w, S.h],
-      fit: +S.fit.toFixed(3),
-      quality: S.quality,
-      fps: Math.round(S.fps),
-      reducedMotion: S.reduced,
-      starScreen: [Math.round(S.starScreen.x), Math.round(S.starScreen.y)],
-      pointer: { active: S.pointer.active, x: Math.round(S.pointer.x), y: Math.round(S.pointer.y), strength: +S.mouseStrength.toFixed(2) },
-      webgl: S.renderer ? S.renderer.glInfo : null,
-      buildMs: S.layoutStats ? +S.layoutStats.buildMs.toFixed(1) : null,
-      density: S.layoutStats ? S.layoutStats.density : null
+      stage: S.stage,
+      phase: S.stage,
+      climb: +climb.toFixed(3),
+      burst: +(S.skippedIntro ? 1 : burstAt(t)).toFixed(3),
+      bloom: +(S.skippedIntro ? 1 : bloomAt(t)).toFixed(3),
+      train: pose ? {
+        climb: +pose.c.toFixed(3),
+        x: +pose.x.toFixed(3),
+        y: +pose.y.toFixed(3),
+        scale: +pose.scale.toFixed(3),
+        depth: +pose.depth.toFixed(3)
+      } : null,
+      message: { on: !!S.messageOn, progress: +morphProgressAt(t).toFixed(3), morphing: !morphStable(), text: MESSAGE_TEXT },
+      starScreen: { x: +S.starScreen.x.toFixed(1), y: +S.starScreen.y.toFixed(1) },
+      counts: S.counts,
+      particleCount: S.particleCount,
+      snowCount: S.snowCount,
+      soundOn: !!S.soundOn,
+      fps: +S.fps.toFixed(1),
+      timeline: { formStart: TL.formStart, whistle: TL.whistle, climbStart: TL.climbStart, climbEnd: CLIMB_END, burstStart: TL.burstStart, bloomStart: TL.bloomStart, formedAt: TL.formedAt, starFormAt: TL.starFormAt },
+      stageLabel: STAGE_LABEL[S.stage] || ''
     };
   }
 
-  /* ---------------------------- pointer events ---------------------------- */
+  /* ---------------------------- pointer / keyboard / UI ---------------------------- */
 
   function pointerCoords(e) {
     const rect = el.app.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top, w: rect.width, h: rect.height };
+    const w = Math.max(1, rect.width || window.innerWidth || 1);
+    const h = Math.max(1, rect.height || window.innerHeight || 1);
+    const x = (e.clientX != null ? e.clientX : 0) - rect.left;
+    const y = (e.clientY != null ? e.clientY : 0) - rect.top;
+    return { x, y, w, h };
   }
 
   function handlePointerMove(e) {
@@ -6195,20 +7097,17 @@ window.StarRunlogSources = {
 
   function handlePointerDown(e) {
     if (e.button != null && e.button !== 0) return;
-    if (e.target && e.target.closest && e.target.closest('button, a, [data-no-burst], .runlog')) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, [data-no-burst]')) return;
     const c = pointerCoords(e);
     const x = c.x, y = c.y;
-    const formed = S.time >= S.formedAt || S.skippedIntro;
+    const formed = S.time >= TL.formedAt || S.skippedIntro;
     if (S.overlay && !(S.reduced && formed)) {
-      // reduced-motion toggling is instant; skip the click-point ring so it never lands on the words
       S.overlay.clickBurst(x, y, { reduced: S.reduced || formed });
     }
     if (formed) {
-      // after the tree has gathered, a click / tap turns every star into the message;
-      // clicking again lets the starlight return to the tree.
       toggleMessage(false);
+      if (S.soundOn && window.StarTrainAudio) window.StarTrainAudio.clickChime();
     }
-    // keep mouse aura/trail consistent for mouse clicks
     if (e.pointerType !== 'touch') {
       S.pointer.x = x;
       S.pointer.y = y;
@@ -6223,6 +7122,9 @@ window.StarRunlogSources = {
     if (e.key === 'r' || e.key === 'R') {
       e.preventDefault();
       replay(true);
+    } else if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      toggleSound();
     }
   }
 
@@ -6273,6 +7175,7 @@ window.StarRunlogSources = {
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = 0;
       updateViewport();
+      S.metrics = computeMetrics();
       refreshMessageTargets();
       if (S.overlay) S.overlay.clear();
       updateSway(0);
@@ -6324,6 +7227,7 @@ window.StarRunlogSources = {
       el.app.classList.toggle('is-morphing', scrimOn);
     }
     updateStageClasses(false);
+    updateAudio(S.time, S.stage);
     updateSway(clamped);
     renderFrame(clamped);
   }
@@ -6334,7 +7238,6 @@ window.StarRunlogSources = {
     if (CAPTURE) document.documentElement.classList.add('capture-mode');
     if (el.loader && !CAPTURE) el.loader.classList.remove('is-hidden');
 
-    // Wait briefly for local fonts so the first captured frame (and the sampled message glyphs) are settled.
     try {
       if (document.fonts && document.fonts.ready) {
         await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 700))]);
@@ -6345,6 +7248,7 @@ window.StarRunlogSources = {
     } catch (err) { /* non-fatal */ }
 
     updateViewport();
+    S.metrics = computeMetrics();
 
     const built = buildData();
     const renderer = window.StarRenderer.create(el.gl);
@@ -6352,13 +7256,15 @@ window.StarRunlogSources = {
     S.overlay = window.StarOverlay.create(el.fx);
 
     updateViewport();
-    renderer.uploadParticles(built.data, built.total);
+    S.metrics = computeMetrics();
+    renderer.uploadParticles(built.staticData, built.total);
     renderer.uploadSnow(built.snowData, built.snowN);
-    S.overlay.resize(S.w, S.h, S.dpr);
-    refreshMessageTargets();
+    buildMessageTargets();
+    refreshDynamic();
 
     if (CAPTURE) {
       S.time = CAPTURE_T;
+      if (MESSAGE_QUERY && S.time < TL.formedAt) S.time = TL.formedAt + 0.9;
       S.paused = true;
       S.playing = false;
       S.capture = true;
@@ -6371,7 +7277,7 @@ window.StarRunlogSources = {
       }
     } else if (S.reduced) {
       S.skippedIntro = true;
-      S.time = S.formedAt + 0.9;
+      S.time = TL.formedAt + 0.9;
       S.paused = false;
       S.playing = true;
     } else {
@@ -6380,6 +7286,8 @@ window.StarRunlogSources = {
       S.playing = true;
     }
 
+    resetAudioFlags(S.time);
+    updateSoundButton();
     updateStageClasses(true);
     updateSway(0);
     renderFrame(0);
@@ -6390,6 +7298,11 @@ window.StarRunlogSources = {
 
     window.__xmas = {
       replay: () => { replay(false); return getState(); },
+      toggleSound: () => { toggleSound(); return getState(); },
+      setSound: (on) => {
+        if (!!on !== S.soundOn) toggleSound();
+        return getState();
+      },
       showMessage: (immediate) => { const changed = setMessage(true, immediate != null ? !!immediate : false); return Object.assign(getState(), { changed }); },
       hideMessage: (immediate) => { const changed = setMessage(false, immediate != null ? !!immediate : false); return Object.assign(getState(), { changed }); },
       toggleMessage: (immediate) => { const changed = toggleMessage(immediate != null ? !!immediate : false); return Object.assign(getState(), { changed }); },
@@ -6403,11 +7316,16 @@ window.StarRunlogSources = {
           counts: S.counts,
           messageMeta: S.messageMeta,
           messageText: MESSAGE_TEXT,
+          trainMeta: S.trainMeta,
+          trainAnchors: (S.trainMeta && S.trainMeta.anchors) || FALLBACK_ANCHORS,
+          metrics: S.metrics,
           glInfo: renderer.glInfo,
-          hdr: renderer.hdr
+          hdr: renderer.hdr,
+          timeline: TL
         };
       }
     };
+    window.__train = window.__xmas;
 
     lastNow = performance.now();
     requestAnimationFrame(frame);
@@ -6433,9 +7351,8 @@ window.StarRunlogSources = {
   if (window.ResizeObserver) {
     try { new ResizeObserver(handleResize).observe(el.app); } catch (err) { /* ignore */ }
   }
-  if (el.btnReplay) {
-    el.btnReplay.addEventListener('click', (e) => { e.preventDefault(); replay(true); });
-  }
+  if (el.btnReplay) el.btnReplay.addEventListener('click', (e) => { e.preventDefault(); replay(true); });
+  if (el.btnSound) el.btnSound.addEventListener('click', (e) => { e.preventDefault(); toggleSound(); });
   if (el.btnFullscreen) {
     if (typeof document.documentElement.requestFullscreen !== 'function') {
       el.btnFullscreen.hidden = true;
@@ -6445,21 +7362,19 @@ window.StarRunlogSources = {
   }
   document.addEventListener('fullscreenchange', syncFullscreen);
   document.addEventListener('visibilitychange', () => { lastNow = performance.now(); });
-
   if (el.gl) {
     el.gl.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      showFallback('星光暂时隐去了：WebGL 渲染上下文丢失。请刷新页面重新点亮。');
+      showFallback('星光列车暂时隐去了：WebGL 渲染上下文丢失。请刷新页面重新点亮。');
     }, false);
   }
-
-  if (reducedQuery.addEventListener) {
-    reducedQuery.addEventListener('change', (e) => { S.reduced = e.matches; });
-  }
+  reducedQuery.addEventListener && reducedQuery.addEventListener('change', (ev) => {
+    S.reduced = ev.matches;
+  });
 
   boot().catch((err) => {
-    console.error('[Starlight] init failed:', err);
-    showFallback('当前浏览器未能启动 WebGL2 星光渲染。请使用新版 Chrome / Edge 打开本页面，并确认已开启硬件加速。');
+    console.error(err);
+    showFallback('当前浏览器未能启动 WebGL2 渲染或粒子布局。请使用新版 Chrome / Edge 打开，并确认已开启硬件加速。');
   });
 })();
 </script>
